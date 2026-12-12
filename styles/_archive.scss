@@ -1,59 +1,190 @@
-@use "tokens" as *;
+// 归档、标签和分类共用首页的纸色、日期列与标题节奏。
+#archives {
+  width: var(--page-width);
+  margin-inline: auto;
+  padding-block: clamp(1.25rem, 3vw, 2.5rem) 2rem;
+  color: var(--ink);
 
-@mixin baseline-266 {
-  #archives {
-    .categories-tags {
-      margin: auto;
-      margin-bottom: var(--spacing-5xl);
-      max-width: var(--content-max-width);
-      text-align: center;
-      width: 100%;
+  [hidden], [v-cloak] {
+    display: none;
+  }
 
-      span {
-        display: inline-block;
-        margin: var(--spacing-xl);
+  .archive-heading {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
 
-        .icon {
-          color: #fff;
-          margin-left: 0;
-          margin-right: var(--spacing-xl);
-        }
+  h1 {
+    font: 600 clamp(1.5rem, 3vw, 2rem) / 1.4 var(--serif);
+  }
 
-        a {
-          border: rgba(255, 255, 255, 0.5) 1px solid;
-          border-radius: var(--border-radius-lg);
-          color: #fff;
-          padding: var(--spacing-lg) var(--spacing-xl);
-          transition: border var(--transition-base), color var(--transition-base);
+  #search-bar {
+    width: min(100%, clamp(11rem, 32vw, 20rem));
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--muted);
+    border-radius: 0.75rem;
+    color: var(--ink);
+    background-color: var(--surface);
+    font: inherit;
+    font-size: 1rem;
 
-          &:hover {
-            background: #fff !important;
-            border: #a5c2f5 1px solid;
-            color: var(--color-text-secondary);
+    &::placeholder {
+      color: var(--muted);
+      opacity: 1;
+    }
+  }
 
-            .icon {
-              color: var(--color-text-secondary);
-            }
-          }
-        }
+  .categories-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      min-height: 2.75rem;
+      min-width: min(100%, 2.75rem);
+      max-width: 100%;
+      padding: 0.375rem 0.875rem;
+      border-radius: 0.875rem;
+      background: var(--chip);
+      color: var(--link);
+      line-height: 1.4;
+      font-size: 0.9375rem;
+      overflow-wrap: anywhere;
+
+      &:hover {
+        box-shadow: inset 0 0 0 1px currentColor;
+      }
+
+      &[aria-current] {
+        color: var(--paper);
+        background-color: var(--link);
       }
     }
+  }
 
-    .category,
-    .tags .tag,
-    .info {
-      display: inline-block;
-      margin-right: var(--spacing-lg);
+  .archive-year {
+    & + .archive-year {
+      margin-top: 1.5rem;
+    }
+
+    h2 {
+      display: flex;
+      border-bottom: 1px solid var(--line);
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.625rem;
+      min-height: 2.75rem;
+      color: var(--date);
+      font: italic 500 clamp(1.25rem, 2.4vw, 1.75rem) / 1.4 var(--serif);
+      font-variant-numeric: tabular-nums;
+
+      &:hover {
+        color: var(--link);
+        text-decoration: underline;
+        text-underline-offset: 0.175em;
+      }
+    }
+  }
+
+  .year-chevron {
+    width: 0.375em;
+    height: 0.375em;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: translateY(-0.1em) rotate(45deg);
+  }
+
+  [aria-expanded="false"] .year-chevron {
+    transform: rotate(-45deg);
+  }
+
+  .archive-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .archive-row {
+    &:not([hidden]) {
+      display: grid;
+    }
+    grid-template-columns: var(--date-width) minmax(0, 1fr);
+    gap: clamp(0.65rem, 2.4vw, 2.25rem);
+    padding-block: clamp(0.125rem, 0.5vw, 0.75rem) clamp(0.75rem, 1.5vw, 1.375rem);
+    border-bottom: 1px solid var(--line);
+
+    time {
+      padding-block-start: 0.625rem;
+      white-space: nowrap;
+      text-align: center;
+      color: var(--date);
+      font: italic 500 calc(var(--row-title-size) * 1.12) / 1.35 var(--serif);
+      font-variant-numeric: tabular-nums;
     }
 
     h3 {
-      margin: var(--spacing-lg) 0;
+      font: 600 var(--row-title-size) / 1.5 var(--serif);
+      overflow-wrap: anywhere;
+      word-break: normal;
     }
 
-    a,
-    .tag-icon,
-    .item-time {
-      color: var(--color-text-secondary);
+    h3 a {
+      display: block;
+      width: fit-content;
+      min-width: min(100%, 2.75rem);
+      padding-block: 0.625rem;
+      color: var(--ink);
+    }
+
+    a:hover,
+    a:focus-visible {
+      color: var(--link);
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+
+  .archive-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.125rem 0.75rem;
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 1.625rem;
+      max-width: 100%;
+      color: var(--muted);
+      font-size: 0.875rem;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .archive-empty {
+    padding-block: 2rem;
+    text-align: center;
+    color: var(--muted);
+
+    button {
+      min-height: 2.75rem;
+      color: var(--link);
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
     }
   }
 }

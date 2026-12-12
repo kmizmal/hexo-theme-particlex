@@ -1,130 +1,41 @@
-// ============================================
-// 断点变量（Sass 变量）
-// ============================================
-// 注意：CSS 自定义属性（var()）不能用于 @media 条件，
-// 规范与浏览器均不支持，写在 @media 里整个块会被判为无效而永不生效。
-// 因此断点必须用 Sass 变量，由 Sass 在编译期替换成字面量。
-$breakpoint-mobile: 900px;
-$breakpoint-tablet: 1200px;
-
-// ============================================
-// CSS 变量定义
-// ============================================
+// Sunset and paper. Decoration does not double as a text or focus color.
 :root {
-  // 颜色变量
-  --color-primary: #66afef;
-  --color-secondary: #ef9ddd;
-  --color-accent: #ed6e9f;
-  --color-accent-light: #ec8c69;
-  --color-text: #1e3e3f;
-  --color-text-secondary: #5c6b72;
-  --color-text-light: #999;
-  --color-background: #f6f8fa;
-  --color-background-light: #fff;
-  --color-border: #d0d7de;
-  --color-border-light: #aaa;
-  --color-scrollbar-track: #e6efff;
-  --color-scrollbar-thumb: #8ab5ff;
-  --color-scrollbar-thumb-border: #e6efff;
-  --color-menu-bg: #92cafa;
-  --color-menu-bg-transparent: rgba(0, 0, 0, 0.03);
-  --color-card-shadow: rgba(217, 217, 217, 0.5);
-  --color-link: #66afef;
-  --color-link-hover: rgba(102, 175, 239, 0.8);
-  --color-selection-bg: rgba(101, 154, 239, 0.1);
-  --color-selection-text: #ed6e9f;
-  --color-table-even: rgba(199, 224, 251, 0.3);
-  --color-table-odd: rgba(217, 232, 255, 0.3);
-  --color-table-header: #a3ddfb;
-  --color-code-bg: rgba(142, 203, 249, 0.133);
-  --color-code-text: #f8a3c2;
-  --color-quote-bg: linear-gradient(135deg, #f0f7ff 0%, #e6f2ff 100%);
-  --color-quote-border: #66afef;
-  --color-input-bg: #f6f8fa;
-  --color-input-border: #d0d7de;
-  --color-input-focus: #0969da;
-  --color-input-focus-shadow: rgba(9, 105, 218, 0.3);
-  --color-success: #34d058;
-  --color-error: #ea4a5a;
-  --color-success-shadow: rgba(52, 208, 88, 0.3);
-  --color-error-shadow: rgba(234, 74, 90, 0.3);
-  --color-gradient-primary: linear-gradient(120deg, #9abbf7 0%, #ffbbf4 100%);
-  --color-gradient-secondary: linear-gradient(120deg, #ed6ea0 0%, #ec8c69 100%);
-  --color-gradient-rainbow: linear-gradient(
-    to right,
-    red,
-    orange,
-    yellow,
-    green,
-    blue,
-    indigo,
-    violet
-  );
+  color-scheme: light dark;
+  --paper: #fff9f2;
+  --surface: #fffdf9;
+  --ink: #321539;
+  --muted: #625054;
+  --link: #704071;
+  --date: #9e324f;
+  --line: #e9ddd8;
+  --chip: #f5e8e4;
+  --accent: #ed859a;
+  --dot: var(--accent);
+  --serif: Georgia, "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", SimSun, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --mono: "Fira Code", "Cascadia Code", Consolas, monospace;
 
-  // 尺寸变量
-  --spacing-xs: 4px;
-  --spacing-sm: 8px;
-  --spacing-md: 12px;
-  --spacing-lg: 16px;
-  --spacing-xl: 20px;
-  --spacing-2xl: 25px;
-  --spacing-3xl: 30px;
-  --spacing-4xl: 40px;
-  --spacing-5xl: 50px;
+  --menu-height: clamp(3.5rem, 5.3vw, 4.75rem);
+  --page-width: min(86vw, 86rem);
+  --reading-width: 660px;
+  --row-title-size: clamp(1.0625rem, 2.1vw, 1.375rem);
+  --date-width: clamp(4.5rem, 11vw, 9.5rem);
 
-  // 字体大小
-  --font-size-xs: 12px;
-  --font-size-sm: 14px;
-  --font-size-base: 16px;
-  --font-size-lg: 18px;
-  --font-size-xl: 20px;
-  --font-size-2xl: 24px;
-  --font-size-3xl: 32px;
-  --font-size-4xl: 40px;
-  --font-size-5xl: 52px;
+  @media (max-width: 540px) {
+    --page-width: 90.6vw;
+    --row-title-size: clamp(1rem, 3.8vw + 0.25rem, 1.0625rem);
+    --date-width: clamp(3.25rem, 15vw, 4.5rem);
+  }
 
-  // 边框半径
-  --border-radius-sm: 4px;
-  --border-radius-md: 8px;
-  --border-radius-lg: 10px;
-  --border-radius-xl: 15px;
-  --border-radius-2xl: 20px;
-  --border-radius-full: 50%;
-  --border-radius-pill: 999px;
-
-  // 阴影
-  --shadow-sm: 0 0 5px rgba(0, 0, 0, 0.1);
-  --shadow-md: 0 0 10px rgba(0, 0, 0, 0.1);
-  --shadow-lg: 0 0 20px rgba(217, 217, 217, 0.5);
-  --shadow-xl: 0 0 30px rgba(0, 0, 0, 0.15);
-  --shadow-accent: 0 10px 20px -12px rgba(237, 110, 160, 0.8);
-  --shadow-accent-hover: 0 12px 24px -10px rgba(236, 140, 105, 0.85);
-
-  // 过渡时间
-  --transition-fast: 0.15s;
-  --transition-base: 0.25s;
-  --transition-slow: 0.3s;
-  --transition-slower: 0.5s;
-
-  // Z-index 层级
-  --z-index-dropdown: 1000;
-  --z-index-sticky: 1001;
-  --z-index-menu-curtain: 1001;
-  --z-index-menu: 1002;
-  --z-index-menu-title: 1003;
-  --z-index-modal: 1004;
-  --z-index-tooltip: 1005;
-  --z-index-progress: 999999;
-  --z-index-max: 2147483647;
-
-  // 布局
-  --content-max-width: 900px;
-  --content-padding: 20px;
-  --card-width: 300px;
-  --menu-height: 50px;
-  --scroll-to-top-size: 35px;
-  --scroll-to-top-bottom: 2.5rem;
-  --scroll-to-top-right: 1rem;
-
-  // 断点见文件顶部 Sass 变量 $breakpoint-mobile / $breakpoint-tablet
+  @media (prefers-color-scheme: dark) {
+    --paper: #231d29;
+    --surface: #2a262e;
+    --ink: #fff0e8;
+    --muted: #dbcbd3;
+    --link: #f1b9d1;
+    --date: #ffb1b8;
+    --line: #443c49;
+    --chip: #483443;
+    --accent: #f49bae;
+  }
 }

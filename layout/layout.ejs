@@ -1,75 +1,117 @@
-<% let type = "post"; if (is_home()) type = "index"; if (is_post() || is_page())
-type = "post"; if (is_category() || page.type === "categories") type =
-"categories"; if (is_tag() || page.type === "tags") type = "tags"; if
-(is_archive()) type = "archives";if (page.layout === "photo") type = "photo"; %>
-<%let title = page.title + " | " + config.title; if (is_home()) title =
-config.title; if (is_post() || is_page()) title = page.title + " | " +
-config.title; if (is_category()) title = "Categories: " + page.category + " | "
-+ config.title; if (is_tag()) title = "Tags: " + page.tag + " | " +
-config.title; if (is_archive()) title = "Archives | " + config.title; %>
+<%
+  let type = "post";
+  if (is_home()) type = "index";
+  if (is_category() || page.type === "categories") type = "categories";
+  if (is_tag() || page.type === "tags") type = "tags";
+  if (is_archive()) type = "archives";
+  if (page.layout === "photo") type = "photo";
+
+  let title = page.title;
+  if (is_category()) title = "Categories: " + page.category;
+  if (is_tag()) title = "Tags: " + page.tag;
+  if (is_archive()) title = "Archives";
+  title = is_home() || !title ? config.title : title + " | " + config.title;
+
+  // Keep the configured destinations, including custom entries and sites under a subpath.
+  const menuNames = {
+    home: ["首页", 0], "首页": ["首页", 0],
+    archives: ["归档", 1], "归档": ["归档", 1],
+    tags: ["标签", 2], "标签": ["标签", 2],
+    about: ["关于", 3], "关于": ["关于", 3],
+    categories: ["分类", 4], "分类": ["分类", 4]
+  };
+  const navItems = Object.entries(theme.menu || {}).filter(([, item]) => item).map(([name, item]) => {
+    const [label, order] = Object.hasOwn(menuNames, name.toLowerCase())
+      ? menuNames[name.toLowerCase()] : [name, 5];
+    const dest = typeof item === "string" ? item : item.link;
+    return { label, order, href: url_for(dest || "/") };
+  }).sort((a, b) => a.order - b.order);
+  const localPath = value => String(value).split(/[?#]/)[0].replace(/(?:\/index\.html|\/)$/, "");
+  const currentPath = localPath(url_for(page.path || "/"));
+  const aboutItem = navItems.find(item => item.order === 3);
+  const aboutHref = aboutItem ? aboutItem.href : url_for("/about/");
+  const isAbout = is_page() && currentPath === localPath(aboutHref);
+  const activeSection = { index: 0, archives: 1, tags: 2, categories: 4 }[type];
+  const activeMenu = navItems.find(item => item.order === activeSection) ||
+    navItems.find(item => localPath(item.href) === currentPath);
+%>
 <!DOCTYPE html>
-<html lang="<%- config.language %>">
+<html lang="<%= config.language %>">
   <head>
     <meta charset="utf-8" />
     <title><%= title %></title>
-    <meta name="author" content="<%- config.author %>" />
-    <meta name="description" content="<%- config.description %>" />
-    <meta name="keywords" content="<%- config.keywords %>" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
-    />
-    <link rel="icon" href="<%- url_for(theme.avatar) %>" />
+    <meta name="author" content="<%= config.author %>" />
+    <meta name="description" content="<%= config.description %>" />
+    <meta name="keywords" content="<%= config.keywords %>" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <% if (theme.avatar) { %>
+      <link rel="icon" href="<%= url_for(theme.avatar) %>" />
+    <% } %>
     <%- partial("import", { type }) %>
-    <style>
-      body {
-        cursor: url("<%- url_for(theme.arrow) %>"), auto;
-      }
-    </style>
+    <% if (theme.arrow) { %>
+      <style>body { cursor: url("<%= url_for(theme.arrow) %>"), auto; }</style>
+    <% } %>
   </head>
   <body>
     <div id="layout">
       <transition name="fade">
-        <div id="loading" v-if="loading">
-          <div id="loading-circle"></div>
+        <div id="loading" role="status" v-if="loading">
+          <div id="loading-circle" aria-hidden="true"></div>
           <div id="loading-toast">
-            <h2 :id="null">LOADING</h2>
-            <p>加载过慢请开启缓存 浏览器默认开启</p>
-            <img src="<%- url_for(theme.loading) %>" />
+            <% if (theme.loading) { %><img src="<%= url_for(theme.loading) %>" alt="" /><% } %>
+            <span>加载中</span>
           </div>
         </div>
       </transition>
-      <%- partial("menu", {}, {cache: true}) %>
-      <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
-        <%- partial(type) %> <%- partial("footer", {}, {cache: true}) %>
-      </div>
 
-      <% if (theme.Background_particles.enable) { %>
-      <script src="<%- url_for('/js/canvas.js') %>"></script>
-      <% } %>
-      <% if (theme.preview.enable) { %>
-      <transition name="fade">
-        <div id="preview" ref="preview" v-show="previewShow">
-          <img id="preview-content" ref="previewContent" />
+      <a class="skip-link" href="<%= is_home() ? '#home-posts-wrap' : '#main' %>">跳到正文</a>
+      <%- partial("menu", { navItems, activeMenu, aboutHref }) %>
+      <% if (type !== "index") { %>
+        <div id="page-cover" class="hero" aria-hidden="true">
+          <div class="hero-image" ref="homeBackground"
+            data-images="<%= JSON.stringify([].concat(theme.background || []).filter(Boolean).map(src => url_for(src))) %>"></div>
+          <div class="hero-fade"></div>
         </div>
-      </transition>
+      <% } %>
+      <main id="main" tabindex="-1">
+        <%- partial(type, { isAbout }) %>
+      </main>
+      <%- partial("footer", {}, { cache: true }) %>
+
+      <% if (theme.preview.enable) { %>
+        <transition name="fade">
+          <div id="preview" ref="preview" role="dialog" aria-modal="true" aria-label="图片预览"
+               v-show="previewShow" tabindex="-1">
+            <img id="preview-content" ref="previewContent" alt="" />
+            <button type="button" id="preview-close" aria-label="关闭预览" @click="closePreview">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M5 5l14 14M19 5L5 19"/>
+              </svg>
+            </button>
+          </div>
+        </transition>
       <% } %>
       <% if (theme.TopIndex.enable) { %>
-      <div id="scrollProgressBar" :style="{ width: scrollPercent + '%' }"></div>
+        <div id="scrollProgressBar" :style="{ width: scrollPercent + '%' }" aria-hidden="true"></div>
       <% } %>
-      <div
-        id="scrollTop"
-        @click="scrollToTop"
-        :style="{ opacity: scrollPercent > 20 ? 1 : 0, pointerEvents: scrollPercent > 20 ? 'auto' : 'none' }"
-      >
-        <i class="fa-solid fa-arrow-up"></i>
-      </div>
+      <button type="button" id="scrollTop" @click="scrollToTop" v-show="scrollPercent > 20" aria-label="返回顶部">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 11l7-7 7 7M12 4v16"/>
+        </svg>
+      </button>
     </div>
 
-    <script src='<%- url_for("/js/main.js") %>'></script>
-    <% if (type === "post" && page.comments) { %> <%- partial("comment", {},
-    {cache: true}) %> <% } %> <% if (theme.span.enable) { %>
-    <script src="<%- url_for('/js/span.js') %>"></script>
+    <% if (theme.Background_particles.enable) { %>
+      <script src="<%= url_for('/js/canvas.js') %>"></script>
+    <% } %>
+    <script src="<%= url_for('/js/main.js') %>"></script>
+    <% if (type === "post" && page.comments) { %>
+      <%- partial("comment", {}, { cache: true }) %>
+    <% } %>
+    <% if (theme.span.enable) { %>
+      <script src="<%= url_for('/js/span.js') %>"></script>
     <% } %>
   </body>
 </html>

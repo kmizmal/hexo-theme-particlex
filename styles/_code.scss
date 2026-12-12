@@ -1,172 +1,116 @@
-@use "tokens" as *;
+.article-body {
+  :not(pre) > code {
+    padding: 0.13em 0.33em;
+    border-radius: 0.3em;
+    background: var(--chip);
+    color: var(--link);
+    font-family: var(--mono);
+    font-size: 0.92em;
+    line-height: inherit;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
 
-@mixin baseline-954 {
-  // 内容样式
-  .content {
-    transition: opacity 0.25s;
+  pre {
+    max-width: 100%;
+    margin: 1.4rem 0;
+    padding: 1em;
+    border-radius: 0.5rem;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    font: 0.9rem / 1.65 var(--mono);
+    tab-size: 4;
+  }
 
-    img,
-    video,
-    audio,
-    table,
-    iframe {
-      display: block;
-      margin: 0.5rem auto;
-      max-width: 80%;
-      border-radius: 10px;
-      table-layout: fixed;
+  pre > code {
+    display: block;
+    min-width: max-content;
+    font: inherit;
+    white-space: pre;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
 
-      @media (max-width: $breakpoint-mobile) {
-        max-width: 100%;
-      }
-    }
-    .code-wrapper {
+  // Put the number gutter inside the code so the fifth line and horizontal
+  // scrollbar remain fully visible when the rest is clipped.
+  pre.line-numbers[class*="language-"] {
+    padding-left: 0.75em;
+
+    > code {
       position: relative;
+      padding-left: 3.6em;
+    }
 
-      .code-content {
-        position: relative;
-        border-radius: 10px;
-      }
+    .line-numbers-rows { left: 0; width: 2.8em; }
+  }
 
-      // &.code-collapsible .code-content {
-      //   overflow: hidden;
-      // }
+  .code-wrapper {
+    margin: 1.4rem 0;
+    border: 1px solid var(--line);
+    border-radius: 0.6rem;
 
-      &.code-collapsible.expanded .code-content {
-        overflow: visible;
-      }
+    pre {
+      margin: 0;
+      border-radius: 0 0 0.55rem 0.55rem;
+    }
 
-      pre {
-        font-family: "Fira Code", monospace;
-        box-shadow: 0 2px 12px 0 #0000001a;
-        margin: 25px 0;
-        padding-top: 2rem;
-        border-radius: 15px;
-      }
-
-      .code-fade {
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: -1rem;
-        height: 4rem;
-        opacity: 0.8;
-        border-radius: 1rem;
-        transition: opacity 0.3s ease;
-        background: radial-gradient(
-            circle at 15% 70%,
-            rgba(255, 255, 255, 0.95) 0,
-            rgba(255, 255, 255, 0.75) 48%,
-            rgba(255, 255, 255, 0) 70%
-          ),
-          radial-gradient(
-            circle at 45% 85%,
-            rgba(237, 110, 160, 0.28) 0,
-            rgba(237, 110, 160, 0.1) 60%,
-            rgba(237, 110, 160, 0) 75%
-          ),
-          radial-gradient(
-            circle at 80% 70%,
-            rgba(255, 255, 255, 0.9) 0,
-            rgba(255, 255, 255, 0.72) 48%,
-            rgba(255, 255, 255, 0) 70%
-          ),
-          linear-gradient(
-            to top,
-            rgba(246, 248, 250, 0.95),
-            rgba(246, 248, 250, 0)
-          );
-      }
-
-      // &.code-collapsible:not(.expanded) .code-fade {
-      //   opacity: 1;
-      // }
-
-      .code-toggle {
-        background: linear-gradient(120deg, #ed6ea0 0%, #ec8c69 100%);
-        border: none;
-        border-radius: 999px;
-        color: #fff;
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font: 500 12px "Lexend", "Noto Sans SC", sans-serif;
-        margin: -10px auto 15px;
-        padding: 6px 18px;
-        position: relative;
-        box-shadow: 0 10px 20px -12px rgba(237, 110, 160, 0.8);
-        transition: transform 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease;
-      }
-
-      .code-toggle:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 12px 24px -10px rgba(236, 140, 105, 0.85);
-      }
-
-      .code-toggle:focus-visible {
-        outline: 2px solid rgba(237, 110, 160, 0.4);
-        outline-offset: 2px;
-      }
-
-      &.code-collapsible:not(.expanded) .code-toggle::after {
-        content: "↓";
-        font-size: 12px;
-        margin-left: 8px;
-      }
-
-      &.code-collapsible.expanded .code-toggle::after {
-        content: "↑";
-        font-size: 12px;
-        margin-left: 8px;
-      }
-
-      .code-lang {
-        background: linear-gradient(to right, #ed6ea0 0%, #ec8c69 100%);
-        border-radius: 5px 10px;
-        box-shadow: 1px 1px 0.75rem #ed6ea14d;
-        color: #fff;
-        left: 15px;
-        padding: 10px 15px;
-        position: absolute;
-        z-index: 10;
-        top: -5px;
-      }
-      .copycode {
-        position: absolute;
-        padding: 15px;
-        right: 0;
-        top: 1rem;
-        color: #ddf3ff;
-        cursor: pointer;
-
-        i {
-          position: absolute;
-          right: 15px;
-          top: 15px;
-          transition: transform 0.25s, opacity 0.25s;
-          opacity: 1;
-          &:hover {
-            opacity: 0.8;
-          }
-        }
-
-        i:last-child {
-          opacity: 0;
-          transform: scale(1);
-        }
-
-        &.copied {
-          i:first-child {
-            opacity: 0;
-          }
-
-          i:last-child {
-            opacity: 1;
-            transform: scale(1.25);
-          }
-        }
-      }
+    &.code-collapsible:not(.expanded) pre > code {
+      max-height: calc(var(--preview-lines) * 1.65em);
+      max-height: calc(var(--preview-lines) * 1lh);
+      overflow: clip;
     }
   }
+
+  .code-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    padding-inline: 0.85rem 0.35rem;
+    border-radius: 0.55rem 0.55rem 0 0;
+    background: var(--surface);
+    font-size: 0.84rem;
+    line-height: 1.4;
+
+    button {
+      min-height: 44px;
+      min-width: 44px;
+      border: none;
+      padding-inline: 0.6rem;
+      background: transparent;
+      color: var(--link);
+      cursor: pointer;
+      font: inherit;
+
+      &:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+      &:focus-visible { outline-offset: -3px; }
+    }
+  }
+
+  .code-lang {
+    margin-inline-end: auto;
+    padding-block: 0.3rem;
+    font-family: var(--mono);
+    color: var(--muted);
+    letter-spacing: 0.035em;
+    overflow-wrap: anywhere;
+  }
+}
+
+// Increase contrast for the configured Tomorrow theme only. Other Prism
+// themes keep their own background and syntax palette.
+.article[data-prism-theme="prism-tomorrow"] .article-body pre {
+  background: #2b2231;
+  color: #fff0e8;
+
+  code { color: inherit; }
+  .line-numbers-rows > span::before,
+  :is(.comment, .block-comment, .doctype, .cdata, .prolog).token { color: #c1acbd; }
+  .token.function-name { color: #9dc9f4; }
+  .token.inserted { color: #99d9b8; }
+  .token.deleted { color: #ffb1b8; }
+}
+
+@media print {
+  .article-body .code-toolbar { display: none; }
+  .article-body .code-wrapper.code-collapsible:not(.expanded) pre > code { max-height: none; }
 }

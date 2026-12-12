@@ -1,42 +1,32 @@
-<div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
-  <nav id="desktop-menu">
-    <a class="title" href="<%- config.root %>">
-      <span><%= config.title.toUpperCase() %></span>
+<header id="menu"
+        :class="{ 'menu-solid': !menuColor, 'is-open': showMenuItems, 'is-compact': compactMenu }">
+  <div class="menu-bar">
+    <a class="menu-brand" href="<%= config.root %>" aria-label="<%= config.title %>，首页">
+      <svg viewBox="0 0 58 38" width="50" height="32" fill="none" stroke="currentColor"
+           stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+        <path d="M2 25h54M12 30h34M22 35h14M13 21a16 16 0 0 1 32 0M29 1v3M7 8l4 4M51 8l-4 4M4 20h4M50 20h4"/>
+      </svg>
+      <span><%= config.author || config.title %></span>
     </a>
-    <% Object.entries(theme.menu).forEach(([key, value]) => { %>
-    <a href="<%- url_for(value.link) %>">
-      <i class="fa-<%- value.theme || 'solid' %> fa-<%- value.name || 'circle' %> fa-fw"></i>
-      <span>&ensp;<%= key %></span>
-    </a>
-    <% }); %>
-  </nav>
-  <nav id="mobile-menu">
-    <div class="title" @click="showMenuItems = !showMenuItems">
-      <i class="fa-solid fa-bars fa-fw"></i>
-      <span>&emsp;<%= config.title.toUpperCase() %></span>
-    </div>
-    <transition name="slide">
-      <div class="items" v-show="showMenuItems">
-        <% Object.entries(theme.menu).forEach(([key, value]) => { %>
-        <a href="<%- url_for(value.link) %>">
-          <div class="item">
-            <div class="item-icon">
-              <i class="fa-<%- value.theme || 'solid' %> fa-<%- value.name || 'circle' %> fa-fw"></i>
-            </div>
-            <div class="item-label">
-              <%= key %>
-            </div>
-          </div>
-        </a>
+    <% if (navItems.length) { %>
+      <button type="button" id="menu-toggle" aria-label="导航菜单" aria-controls="menu-links"
+              :aria-expanded="showMenuItems" @click="toggleMobileMenu">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M3 6h20M3 13h20M3 20h20"/>
+        </svg>
+      </button>
+      <nav id="menu-links" aria-label="主导航">
+        <% navItems.forEach(item => { %>
+          <a href="<%= item.href %>"<% if (item === activeMenu) { %> aria-current="page"<% } %>><%= item.label %></a>
         <% }); %>
-      </div>
-    </transition>
-  </nav>
-</div>
-<transition name="fade">
-  <div
-    id="menu-curtain"
-    @click="showMenuItems = !showMenuItems"
-    v-show="showMenuItems"
-  ></div>
-</transition>
+      </nav>
+    <% } %>
+    <% if (theme.avatar) { %>
+      <a class="menu-avatar" href="<%= aboutHref %>" aria-label="关于作者">
+        <img src="<%= url_for(theme.avatar) %>" alt="" width="44" height="44" />
+      </a>
+    <% } %>
+  </div>
+</header>
+<div id="menu-curtain" v-show="showMenuItems" @click="hideMobileMenu" aria-hidden="true"></div>

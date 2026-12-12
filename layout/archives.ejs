@@ -1,54 +1,86 @@
 <%
-    let posts = site.posts;
-    posts.data.sort((a, b) => b.date - a.date);
+  // 同一套年份和文章行供归档、标签及分类复用，不改变 Hexo 的共享集合。
+  const kind = typeof browseKind === "undefined" ? "archive" : browseKind;
+  const isArchive = kind === "archive";
+  const isTags = kind === "tag";
+  const heading = isArchive ? "归档" : isTags ? "标签" : "分类";
+  const entries = query => Array.from(query?.data || query || []);
+  const terms = isArchive ? [] : entries(isTags ? site.tags : site.categories);
+  const current = terms.find(term => isTags ? is_tag(term.name) : is_category(term.name));
+  const posts = entries(isArchive ? site.posts : current?.posts);
+  const years = new Map();
+  for (const post of posts.sort((a, b) => b.date - a.date)) {
+    const year = date(post.date, "YYYY");
+    if (!years.has(year)) years.set(year, []);
+    years.get(year).push(post);
+  }
+  const searchable = isArchive && theme.search.enable;
 %>
-<div id="archives">
-    <% if (theme.search.enable) { %>
-    <input id="search-bar" class="input" placeholder="搜索" v-model="rawSearch" />
+<section id="archives" aria-labelledby="archive-title">
+  <header class="archive-heading">
+    <h1 id="archive-title"><%= heading %></h1>
+    <% if (searchable) { %>
+      <input id="search-bar" ref="searchInput" type="search" v-model="rawSearch"
+        aria-label="搜索文章标题" aria-controls="timeline-wrap" placeholder="搜索文章标题" />
     <% } %>
-    <div id="timeline-wrap" ref="timeline">
-        <% posts.reverse().forEach((post, id) => { %>
-        <div class="timeline" data-title="<%- post.title.toLowerCase().replace(/\s+/g, "") %>">
-            <div class="timeline-tail"></div>
-            <div class="timeline-content">
-                <div class="item-time"><%= date(post.date, "YYYY/M/D") %></div>
-                <a href="<%- url_for(post.path) %>">
-                    <h3><%= post.title %></h3>
-                </a>
-                <div class="info">
-                    <% if (post.categories && post.categories.data.length !== 0) { %>
-                    <span class="category">
-                        <a href="<%- url_for(post.categories.data[0].path) %>">
-                            <span class="icon">
-                                <i class="fa-solid fa-bookmark fa-fw"></i>
-                            </span>
-                            <%= post.categories.data[0].name %>
-                        </a>
-                    </span>
-                    <% } %>
-                    <% if (post.tags && post.tags.data.length !== 0) { %>
-                    <span class="tags">
-                        <span class="icon">
-                            <i class="fa-solid fa-tags fa-fw"></i>
-                        </span>
-                        <% let prev; %>
-                        <% post.tags.data.forEach((tag) => { %>
-                        <span class="tag">
-                            <%
-                                const colors = theme.colors.filter((color) => color !== prev);
-                                let id = Math.floor(Math.random() * colors.length);
-                                prev = colors[id];
-                            %>
-                            <a href="<%- url_for(tag.path) %>" style="color: <%- colors[id] %>">
-                                <%= tag.name %>
-                            </a>
-                        </span>
-                        <% }); %>
-                    </span>
-                    <% } %>
-                </div>
-            </div>
-        </div>
-        <% }); %>
+  </header>
+
+  <% if (!isArchive && terms.length) { %>
+    <div class="categories-tags" v-pre>
+      <% for (const term of terms) { %>
+        <a href="<%= url_for(term.path) %>"<% if (term === current) { %> aria-current="page"<% } %>>
+          <% if (term === current) { %><span aria-hidden="true">✓</span><% } %>
+          <%= term.name %>
+        </a>
+      <% } %>
     </div>
-</div>
+  <% } %>
+
+  <% if (isArchive || current) { %>
+    <div id="timeline-wrap" ref="timeline">
+      <% for (const [year, items] of years) { %>
+        <section class="archive-year" aria-labelledby="year-<%= year %>">
+          <h2>
+            <button type="button" id="year-<%= year %>" aria-controls="posts-<%= year %>"
+              aria-expanded="true" @click="toggleYear">
+              <%= year %><span class="year-chevron" aria-hidden="true"></span>
+            </button>
+          </h2>
+          <ol class="archive-list" id="posts-<%= year %>" v-pre>
+            <% for (const post of items) {
+                 const categories = entries(post.categories);
+                 const tags = entries(post.tags);
+                 const title = post.title || "未命名文章";
+            %>
+              <li class="archive-row" data-title="<%= title %>">
+                <time datetime="<%= date(post.date, 'YYYY-MM-DD') %>"><%= date(post.date, "MM.DD") %></time>
+                <div>
+                  <h3><a href="<%= url_for(post.path) %>"><%= title %></a></h3>
+                  <% if (categories.length || tags.length) { %>
+                    <div class="archive-meta">
+                      <% for (const category of categories) { %>
+                        <a href="<%= url_for(category.path) %>" rel="category"><%= category.name %></a>
+                      <% } %>
+                      <% for (const tag of tags) { %>
+                        <a href="<%= url_for(tag.path) %>" rel="tag">#<%= tag.name %></a>
+                      <% } %>
+                    </div>
+                  <% } %>
+                </div>
+              </li>
+            <% } %>
+          </ol>
+        </section>
+      <% } %>
+    </div>
+    <% if (searchable) { %>
+      <div class="archive-empty" v-cloak v-show="noResults" role="status">
+        <p>没有匹配的文章</p>
+        <button type="button" @click="clearSearch">清空搜索</button>
+      </div>
+    <% } %>
+    <% if (!years.size) { %><p class="archive-empty">暂无文章</p><% } %>
+  <% } else if (!terms.length) { %>
+    <p class="archive-empty">暂无<%= heading %></p>
+  <% } %>
+</section>

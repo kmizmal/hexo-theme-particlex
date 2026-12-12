@@ -1,110 +1,69 @@
-@use "tokens" as *;
-
-@mixin baseline-1154 {
-  // 辅助类
-  .fade {
-    &-enter-active,
-    &-leave-active {
-      transition: opacity 0.3s;
-    }
-
-    &-enter-from,
-    &-leave-to {
-      opacity: 0;
-    }
-  }
+// Motion is opt-in: the markup and static ring outlines stand on their own.
+@keyframes particlex-turn {
+  from { rotate: 0turn; }
+  to { rotate: var(--turn-angle, 1turn); }
 }
 
-@mixin baseline-1187 {
-  .slide {
-    &-enter-active,
-    &-leave-active {
-      transition: margin-top 0.3s, opacity 0.3s;
+@keyframes particlex-float {
+  0% { opacity: 0; }
+  12%, 60% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-2rem); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #layout {
+    .fade-enter-active,
+    .fade-leave-active {
+      transition: opacity 180ms ease;
     }
 
-    &-enter-from,
-    &-leave-to {
-      margin-top: -300px;
+    .fade-enter-from,
+    .fade-leave-to {
       opacity: 0;
     }
   }
 
-  .into-enter-active {
-    transition: opacity 0.5s, transform 0.5s;
+  #loading-circle {
+    animation: particlex-turn 2.8s linear infinite;
   }
 
-  .into-enter-from {
-    opacity: 0;
-    transform: scale(1.1);
-  }
+  // A small arc keeps the lines around the text even when the title makes the halo taller.
+  #home-info .loop {
+    --turn-angle: 8deg;
+    animation: particlex-turn 10s ease-in-out infinite alternate;
 
-  // 动画
-  @keyframes loop1 {
-    from {
-      transform: rotate(30deg);
+    &:nth-child(2) {
+      --turn-angle: -9deg;
+      animation-duration: 14s;
     }
-    to {
-      transform: rotate(390deg);
-    }
-  }
 
-  @keyframes loop2 {
-    from {
-      transform: rotate(60deg);
-    }
-    to {
-      transform: rotate(420deg);
+    &:nth-child(3) {
+      animation-duration: 18s;
     }
   }
 
-  @keyframes loop3 {
-    from {
-      transform: rotate(90deg);
-    }
-    to {
-      transform: rotate(450deg);
-    }
-  }
-
-  @keyframes loop4 {
-    from {
-      transform: rotate(120deg);
-    }
-    to {
-      transform: rotate(480deg);
-    }
-  }
-}
-
-@mixin baseline-1265 {
-  .quote {
-    position: absolute;
-    z-index: 9999;
-    font-weight: bold;
-    opacity: 1;
-    font-size: 0.8rem;
-    font-weight: normal;
-    text-shadow: 1px 1px 3px rgba(176, 165, 233, 0.3);
+  body > .quote[aria-hidden="true"] {
+    position: fixed;
+    z-index: 10;
     pointer-events: none;
-    transform-origin: center;
     user-select: none;
+    width: max-content;
+    max-width: min(28em, calc(100% - 2rem));
+    overflow-wrap: anywhere;
+    padding: 0.4em 0.85em;
+    border-radius: 0.9em;
+    font: 0.875rem/1.5 var(--sans);
+    color: var(--link);
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    animation: particlex-float 1.65s ease-out both;
   }
-  @keyframes quote-float {
-    0% {
-      opacity: 1;
-      transform: translate(0, 0) rotate(var(--start-rotate)) scale(1);
-    }
-    40% {
-      opacity: 1;
-      transform: translate(0, -30px) rotate(var(--start-rotate)) scale(1.05);
-    }
-    80% {
-      opacity: 0.9;
-    }
-    100% {
-      opacity: 0;
-      transform: translate(var(--end-x), var(--end-y)) rotate(var(--end-rotate))
-        scale(0.9);
-    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  // CSS cannot pause the configured animated GIF. Keep the static ring and text.
+  #loading-toast img,
+  body > .quote[aria-hidden="true"] {
+    display: none;
   }
 }

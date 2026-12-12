@@ -1,34 +1,35 @@
-<div id="card-style">
-  <div id="card-div">
-    <div class="avatar">
-      <img src="<%- url_for(theme.avatar) %>" alt="avatar" />
-    </div>
-    <div class="name"><%= config.author %></div>
-    <div class="description"><%- markdown(theme.card.description) %></div>
-
-    <% if (theme.card.iconLinks) { %>
-    <div class="icon-links">
-      <% Object.entries(theme.card.iconLinks).forEach(([key, value])=> { %>
-      <span class="icon-link">
-        <a href="<%- url_for(value.link) %>">
-          <i class="fa-<%- value.theme || 'solid' %> fa-<%- value.name || 'circle' %> fa-fw"></i>
-        </a>
-      </span>
-      <% }); %>
-    </div>
-    <% } %> <% if (theme.card.friendLinks) { %>
-    <div class="friend-links">
-      <% Object.entries(theme.card.friendLinks).forEach(([key, value])=> { %>
-      <div class="friend-link">
-        <a href="<%- url_for(value) %>"> <%= key %> </a>
+<%
+  const card = theme.card || {};
+  const icons = Object.entries(card.iconLinks || {}).filter(([, value]) => value && value.link);
+  const friends = Object.entries(card.friendLinks || {}).filter(([, link]) => link);
+  const description = String(card.description || "").trim();
+%>
+<% if (card.enable && (theme.avatar || config.author || description || icons.length || friends.length)) { %>
+  <section class="author-info" aria-label="作者信息" v-pre>
+    <% if (theme.avatar) { %>
+      <img class="author-avatar" src="<%= url_for(theme.avatar) %>" alt="" width="88" height="88">
+    <% } %>
+    <% if (config.author) { %>
+      <h2 class="author-name"><%= config.author %></h2>
+    <% } %>
+    <% if (description) { %>
+      <div class="author-description"><%- markdown(description) %></div>
+    <% } %>
+    <% if (icons.length || friends.length) { %>
+      <div class="author-links">
+        <% icons.forEach(([label, icon]) => { %>
+          <a href="<%= url_for(icon.link) %>">
+            <i class="fa-<%= icon.theme || 'solid' %> fa-<%= icon.name || 'circle' %> fa-fw" aria-hidden="true"></i>
+            <%= label %>
+          </a>
+        <% }); %>
+        <% friends.forEach(([label, link]) => { %>
+          <a href="<%= url_for(link) %>"><%= label %></a>
+        <% }); %>
       </div>
-      <% }); %>
-    </div>
-    <div class="hitokoto">
-      <p id="hitokoto">
-        <a href="#" id="hitokoto_text">一言获取中~</a>
-      </p>
-    </div>
-  </div>
-  <% } %>
-</div>
+    <% } %>
+    <% if (theme.span && theme.span.enable) { %>
+      <p id="hitokoto"><a id="hitokoto_text">一言加载中…</a></p>
+    <% } %>
+  </section>
+<% } %>

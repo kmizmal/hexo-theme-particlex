@@ -1,191 +1,92 @@
-@use "tokens" as *;
-
-@mixin baseline-131 {
-  // ============================================
-  // 全局样式
-  // ============================================
-  * {
-    margin: 0;
-    padding: 0;
-    position: relative;
-    scrollbar-color: var(--color-scrollbar-thumb) var(--color-scrollbar-track);
-    scrollbar-width: thin;
-    word-wrap: break-word;
-  }
-
-  body {
-    background: var(--color-background);
-    color: var(--color-text);
-    font: 500 var(--font-size-sm) Lexend, "Noto Sans SC", sans-serif;
-    overflow-x: hidden;
-    width: 100%;
-
-    &::-webkit-scrollbar {
-      height: 12px;
-      width: 12px;
-
-      &-track {
-        background: var(--color-scrollbar-track);
-        border-radius: var(--border-radius-full);
-      }
-
-      &-thumb {
-        background: var(--color-scrollbar-thumb)
-          linear-gradient(
-            45deg,
-            #fff6 25%,
-            transparent 25%,
-            transparent 50%,
-            #fff6 50%,
-            #fff6 75%,
-            transparent 75%,
-            transparent
-          );
-        border: 3px solid var(--color-scrollbar-thumb-border);
-        border-radius: var(--border-radius-full);
-      }
-    }
-
-    #scrollTop {
-      position: fixed;
-      color: var(--color-secondary);
-      background-color: #cfdffb;
-      border-radius: var(--border-radius-full);
-      display: flex;
-      width: var(--scroll-to-top-size);
-      height: var(--scroll-to-top-size);
-      right: calc(var(--scroll-to-top-right) + env(safe-area-inset-right));
-      bottom: calc(var(--scroll-to-top-bottom) + env(safe-area-inset-bottom));
-      justify-content: center;
-      align-items: center;
-      transition: opacity var(--transition-base) ease-out;
-    }
-
-    #scrollProgressBar {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 0;
-      height: 3px;
-      box-shadow: 0 0 3px #999;
-      background: var(--color-gradient-rainbow);
-      z-index: var(--z-index-progress);
-      transition: width var(--transition-slow) linear;
-    }
-  }
-
-  ::selection {
-    background-color: var(--color-selection-bg);
-    color: var(--color-selection-text);
-  }
-
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    color: var(--color-text);
-    word-break: keep-all;
-    line-height: 1.4;
-
-    &::selection {
-      background-color: rgba(51, 146, 255, 0.165);
-      color: unset;
-    }
-  }
-
-  a {
-    color: var(--color-link);
-    text-decoration: none;
-    transition: opacity var(--transition-base);
-
-    &:hover {
-      opacity: 0.8;
-    }
-  }
-
-  // ============================================
-  // 组件样式
-  // ============================================
-  #archives,
-  .article,
-  #footer #footer-wrap {
-    box-sizing: border-box;
-    margin: auto;
-    padding: var(--content-padding);
-
-    @media (min-width: $breakpoint-mobile) {
-      width: var(--content-max-width);
-    }
-
-    @media (max-width: $breakpoint-mobile) {
-      width: 100%;
-    }
-  }
-
-  // 固定导航栏 #menu 高 var(--menu-height)，且不占文档流（position: fixed），
-  // 必须为内容让出这段高度，否则文章/归档页顶部会被压住。
-  // 实测（390×844 与 1440×900 一致）：导航栏占 y 0~50，.article h1 位于 y 20~59，
-  // 即标题顶部有 30px 被遮挡。
-  // 不在此列的两类页面：首页 #home-head 是整屏 hero，设计上就在透明导航栏之下；
-  // photo 页 .photodiv 另有 margin-top 自行处理。
-  #archives,
-  .article {
-    margin-top: var(--menu-height);
-  }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
-@mixin baseline-1123 {
-  .icon {
-    color: #5c6b72;
-    margin-right: 5px;
-  }
-
-  .input {
-    background: #f6f8fa;
-    border: 1px solid #d0d7de;
-    border-radius: 50px;
-    box-sizing: border-box;
-    color: #000;
-    display: block;
-    font-size: 15px;
-    height: 50px;
-    text-indent: 20px;
-    transition: all 0.25s;
-    width: 100%;
-    font-family: "Fira Code", "Noto Sans SC", monospace;
-
-    &:hover {
-      background: #fff;
-    }
-
-    &:focus {
-      background: #fff;
-      border-color: #0969da;
-      box-shadow: 0 0 0 3px #0969da4d;
-      outline: none;
-    }
-  }
+html {
+  background: var(--paper);
+  scroll-padding-top: calc(var(--menu-height) + 0.75rem);
+  scrollbar-color: var(--link) var(--paper);
 }
 
-@mixin baseline-1246 {
-  // 响应式调整
-  @media (max-width: $breakpoint-mobile) {
-    ul,
-    ol {
-      padding-left: 20px;
-    }
-  }
+body {
+  margin: 0;
+  color: var(--ink);
+  font: 1rem/1.8 var(--sans);
+  overflow-wrap: anywhere;
+}
 
-  @media (min-width: $breakpoint-mobile) {
-    ul,
-    ol {
-      padding-left: 40px;
-    }
+:where(h1, h2, h3, h4, h5, h6, p, ul, ol, figure, blockquote, pre, dl, dd) {
+  margin: 0;
+}
 
-    .home-posts-wrap-no-card #home-posts {
-      margin: auto;
-    }
+:where(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--serif);
+  line-height: 1.4;
+}
+
+:where(a) {
+  color: var(--link);
+  text-decoration: none;
+  text-underline-offset: 0.2em;
+}
+
+:where(button, input, textarea, select) {
+  font: inherit;
+  color: inherit;
+}
+
+:where(button) {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+:where(img, svg, video) {
+  max-width: 100%;
+}
+
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 3px;
+}
+
+::selection {
+  color: var(--paper);
+  background: var(--link);
+}
+
+// Prevent display: grid/flex on components from revealing filtered or closed entries.
+[hidden] {
+  display: none !important;
+}
+
+#layout {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+#main {
+  flex: 1 0 auto;
+  min-width: 0;
+  outline: none;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 60;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--surface);
+  transform: translateY(-160%);
+
+  &:focus {
+    transform: translateY(0);
   }
 }

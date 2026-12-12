@@ -1,29 +1,26 @@
-<div class="page-current">
-    <% if (page.current !== 1) { %>
-    <a class="page-num" href="<%- url_for(page.prev_link) %>">
-        <i class="fa-solid fa-caret-left fa-fw"></i>
-    </a>
-    <a class="page-num" href="<%- config.root %>">1</a>
-    <span class="page-omit">...</span>
+<% if (page.total > 1) {
+     const { current, total, base = "" } = page;
+     const dir = config.index_generator.pagination_dir || config.pagination_dir;
+     const link = n => url_for(n === 1 ? base : base + dir + "/" + n + "/");
+     const middle = Math.max(2, Math.min(current, total - 1));
+     const numbers = [...new Set([1, middle, total])];
+%>
+  <nav class="page-current" aria-label="文章分页">
+    <% if (current > 1) { %>
+      <a class="page-num" rel="prev" href="<%= url_for(page.prev_link) %>" aria-label="上一页">←</a>
     <% } %>
-    <span class="current"><%= page.current %></span>
-    <% if (page.current + 1 <= page.total) { %>
-    <a class="page-num" href="<%- url_for("page/" + (page.current + 1)) %>">
-        <%= page.current + 1 %>
-    </a>
+    <% numbers.forEach((n, i) => { %>
+      <% if (i && n > numbers[i - 1] + 1) { %>
+        <span class="page-omit" aria-hidden="true">…</span>
+      <% } %>
+      <% if (n === current) { %>
+        <span class="current" aria-current="page"><%= n %></span>
+      <% } else { %>
+        <a class="page-num" href="<%= link(n) %>" aria-label="第 <%= n %> 页"><%= n %></a>
+      <% } %>
+    <% }); %>
+    <% if (current < total) { %>
+      <a class="page-num" rel="next" href="<%= url_for(page.next_link) %>" aria-label="下一页">→</a>
     <% } %>
-    <% if (page.current + 2 <= page.total) { %>
-    <a class="page-num" href="<%- url_for("page/" + (page.current + 2)) %>">
-        <%= page.current + 2 %>
-    </a>
-    <% } %>
-    <% if (page.current + 3 <= page.total) { %>
-    <span class="page-omit">...</span>
-    <a class="page-num" href="<%- url_for("page/" + page.total) %>"><%= page.total %></a>
-    <% } %>
-    <% if (page.current !== page.total) { %>
-    <a class="page-num" href="<%- url_for(page.next_link) %>">
-        <i class="fa-solid fa-caret-right fa-fw"></i>
-    </a>
-    <% } %>
-</div>
+  </nav>
+<% } %>

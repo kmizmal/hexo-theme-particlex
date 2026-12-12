@@ -1,26 +1,9 @@
-// Temporary split: retain legacy selector order until the component modules are replaced.
-@use "sass:meta";
+// Hexo publishes only this entry and the optional photo stylesheet.
 @use "../../styles/tokens";
 @use "../../styles/base";
-@use "../../styles/archive";
-@use "../../styles/article";
 @use "../../styles/shell";
 @use "../../styles/home";
+@use "../../styles/article";
 @use "../../styles/code";
+@use "../../styles/archive";
 @use "../../styles/motion";
-
-@if meta.mixin-exists("baseline-131", $module: "base") { @include base.baseline-131; }
-@if meta.mixin-exists("baseline-266", $module: "archive") { @include archive.baseline-266; }
-@if meta.mixin-exists("baseline-322", $module: "article") { @include article.baseline-322; }
-@if meta.mixin-exists("baseline-340", $module: "shell") { @include shell.baseline-340; }
-@if meta.mixin-exists("baseline-366", $module: "home") { @include home.baseline-366; }
-@if meta.mixin-exists("baseline-776", $module: "shell") { @include shell.baseline-776; }
-@if meta.mixin-exists("baseline-954", $module: "code") { @include code.baseline-954; }
-@if meta.mixin-exists("baseline-1123", $module: "base") { @include base.baseline-1123; }
-@if meta.mixin-exists("baseline-1154", $module: "motion") { @include motion.baseline-1154; }
-@if meta.mixin-exists("baseline-1167", $module: "shell") { @include shell.baseline-1167; }
-@if meta.mixin-exists("baseline-1187", $module: "motion") { @include motion.baseline-1187; }
-@if meta.mixin-exists("baseline-1246", $module: "base") { @include base.baseline-1246; }
-@if meta.mixin-exists("baseline-1265", $module: "motion") { @include motion.baseline-1265; }
-@if meta.mixin-exists("baseline-1296", $module: "shell") { @include shell.baseline-1296; }
-@if meta.mixin-exists("baseline-1313", $module: "article") { @include article.baseline-1313; }

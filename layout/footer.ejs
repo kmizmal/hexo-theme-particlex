@@ -1,19 +1,12 @@
 <footer id="footer">
   <div id="footer-wrap">
     <div>
-      &copy; <%= theme.footer.since %> - <%= date(Date.now(), "YYYY") %> <%=
-      config.title %>
-      <span id="footer-icon">
-        <i class="fa-solid fa-font-awesome fa-fw"></i>
-      </span>
-      &commat;<%= config.author %>
+      &copy; <%= theme.footer.since %>–<%= date(Date.now(), "YYYY") %>
+      <%= config.title %> · @<%= config.author %>
     </div>
-
     <div>
-      Based on the <a href="https://hexo.io">Hexo Engine</a> &amp;
-      <a href="https://github.com/kmizmal/hexo-theme-particlex"
-        >ParticleX Theme</a
-      >
+      由 <a href="https://hexo.io">Hexo</a> 驱动 ·
+      <a href="https://github.com/kmizmal/hexo-theme-particlex">ParticleX Theme</a>
     </div>
 
     <% if (theme.footer.ICP.enable) { %>
@@ -24,7 +17,8 @@
       >
       <% } else { %> <%= theme.footer.ICP.code %> <% } %>
     </div>
-    <% } %> <% if (theme.footer.visitors.enable) { %>
+    <% } %>
+    <% if (theme.footer.visitors.enable) { %>
     <div class="visitors">
       本站访问次数：<span id="finicount_views">加载中...</span>
     </div>

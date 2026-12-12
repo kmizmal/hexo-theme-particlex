@@ -1,31 +1,30 @@
-<div id="home-head">
-  <div
-    id="home-background"
-    ref="homeBackground"
-    data-images="<%- theme.background.map(url_for) %>"
-  ></div>
-  <div id="home-info" @click="homeClick">
-    <div class="info">
-      <span class="loop"></span>
-      <span class="loop"></span>
-      <span class="loop"></span>
-      <span class="loop"></span>
-      <div class="wrap">
-        <h1><%= config.title %></h1>
-        <h3><%= config.subtitle %></h3>
-        <h5><%= config.description %></h5>
-      </div>
-    </div>
+<%
+  const images = [].concat(theme.background || []).filter(Boolean).map(src => url_for(src));
+  // Respect configured line breaks; split the site's single-line motto at its natural pause.
+  const description = String(config.description || "").trim().replace(/日子里(?=发现)/, "$&\n");
+%>
+<header id="home-head" class="hero">
+  <div id="home-background" class="hero-image" ref="homeBackground"
+       data-images="<%= JSON.stringify(images) %>" aria-hidden="true"></div>
+  <div class="hero-fade" aria-hidden="true"></div>
+  <a id="home-info" href="#home-posts-wrap" aria-label="<%= config.title %>，跳到最近更新">
+    <span class="loop" aria-hidden="true"></span>
+    <span class="loop" aria-hidden="true"></span>
+    <span class="loop" aria-hidden="true"></span>
+    <h1 v-pre><%= config.title %></h1>
+    <% if (config.subtitle) { %>
+      <p v-pre><%= config.subtitle %></p>
+    <% } %>
+    <% if (description) { %>
+      <p v-pre><% description.split(/\r?\n/).forEach((line, i) => { %><% if (i) { %><br><% } %><%= line %><% }); %></p>
+    <% } %>
+  </a>
+</header>
+<section id="home-posts-wrap" ref="homePostsWrap" tabindex="-1" aria-labelledby="latest-heading">
+  <div class="latest-header">
+    <h2 id="latest-heading">最近更新</h2>
+    <a href="<%= url_for(config.archive_dir + '/') %>">全部归档 <span aria-hidden="true">↗</span></a>
   </div>
-</div>
-<div
-  id="home-posts-wrap"
-  ref="homePostsWrap"
-  class="<%= theme.card.enable ? '' : 'home-posts-wrap-no-card' %>"
->
-  <div id="home-posts"><%- partial("posts") %> <%- partial("current") %></div>
-  
-  <% if (theme.card.enable) { %>
-  <div id="home-card"><%- partial("card") %></div>
-  <% } %>
-</div>
+  <div id="home-posts"><%- partial("posts") %></div>
+  <%- partial("current") %>
+</section>

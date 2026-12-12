@@ -1,103 +1,216 @@
-/**
- * Composables - 可复用函数
- */
-
-// useHome - 首页背景和交互功能
-const useHome = () => {
-  const menuColor = Vue.ref(true);
+// 导航、封面和阅读进度统一按实际布局计算，不假定封面占满一屏。
+function usePageNavigation() {
   const homeBackground = Vue.ref(null);
-
-  const initHomeBackground = () => {
-    if (!homeBackground.value) return;
-    
-    const images = homeBackground.value.dataset.images.split(",");
-    const id = Math.floor(Math.random() * images.length);
-    homeBackground.value.style.backgroundImage = `url('${images[id]}')`;
+  const menuColor = Vue.ref(true);
+  const compactMenu = Vue.ref(false);
+  const showMenuItems = Vue.ref(false);
+  const scrollPercent = Vue.ref(0);
+  const hideMobileMenu = () => { showMenuItems.value = false; };
+  const toggleMobileMenu = () => { showMenuItems.value = !showMenuItems.value; };
+  const scrollToTop = () => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduced ? "instant" : "smooth" });
   };
 
-  const homeClick = () => {
-    window.scrollTo({ top: window.innerHeight, behavior: "smooth" });
+  const events = new AbortController();
+  const { signal } = events;
+  let observer, frame;
+
+  Vue.onMounted(() => {
+    const background = homeBackground.value;
+    if (background?.dataset.images) {
+      const raw = background.dataset.images;
+      const images = raw.startsWith("[") ? JSON.parse(raw) : raw.split(",");
+      if (images.length) {
+        const image = images[Math.floor(Math.random() * images.length)];
+        background.style.backgroundImage = "url(" + JSON.stringify(image) + ")";
+      }
+    }
+
+    const hero = document.querySelector(".hero");
+    const fade = hero?.querySelector(".hero-fade");
+    const menu = document.getElementById("menu");
+    const bar = menu.querySelector(".menu-bar");
+    const brand = menu.querySelector(".menu-brand");
+    const links = document.getElementById("menu-links");
+    const toggle = document.getElementById("menu-toggle");
+
+    const updateScroll = () => {
+      const range = document.documentElement.scrollHeight - window.innerHeight;
+      scrollPercent.value = range > 0 ? Math.max(0, Math.min(100, 100 * window.scrollY / range)) : 0;
+      const boundary = fade || hero;
+      menuColor.value = !!boundary && (fade
+        ? fade.getBoundingClientRect().top
+        : hero.getBoundingClientRect().bottom) > menu.getBoundingClientRect().bottom;
+    };
+
+    // 测横排所需的原始宽度；收起后的菜单宽度不能用来判断是否可展开。
+    const measureMenu = () => {
+      if (!bar || !links || !toggle) return;
+      const active = document.activeElement;
+      menu.classList.add("is-measuring");
+      const items = Array.from(bar.children).filter(el => el !== toggle && el.offsetWidth);
+      const gap = parseFloat(getComputedStyle(bar).columnGap) || 0;
+      const required = items.reduce((width, el) => width + el.getBoundingClientRect().width, 0)
+        + gap * Math.max(0, items.length - 1);
+      const compact = required > bar.getBoundingClientRect().width + 0.1;
+      // 只在中间 24% 完全没有导航文字时减淡圆环上方的遮罩。
+      const width = menu.getBoundingClientRect().width;
+      menu.toggleAttribute("data-clear-center", !compact && brand.getBoundingClientRect().right < width * 0.38
+        && links.getBoundingClientRect().left > width * 0.62);
+      menu.classList.remove("is-measuring");
+      if (compact === compactMenu.value) return;
+      compactMenu.value = compact;
+      hideMobileMenu();
+      if (compact && links.contains(active)) Vue.nextTick(() => toggle.focus({ preventScroll: true }));
+      if (!compact && active === toggle) Vue.nextTick(() => links.querySelector("a")?.focus({ preventScroll: true }));
+    };
+
+    const refresh = () => {
+      if (signal.aborted) return;
+      measureMenu();
+      updateScroll();
+    };
+    const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => { frame = null; updateScroll(); });
+    };
+    refresh();
+    window.addEventListener("scroll", onScroll, { passive: true, signal });
+    window.addEventListener("resize", refresh, { signal });
+    window.addEventListener("pageshow", refresh, { signal });
+    document.fonts?.ready.then(refresh);
+    if (window.ResizeObserver) {
+      observer = new ResizeObserver(entries => {
+        if (entries.some(({ target }) => target === bar || target === brand)) {
+          measureMenu();
+        }
+        updateScroll();
+      });
+      [bar, brand, hero, document.body].filter(Boolean).forEach(el => observer.observe(el));
+    }
+
+    links?.addEventListener("click", hideMobileMenu, { signal });
+    document.addEventListener("focusin", event => {
+      if (showMenuItems.value && !menu.contains(event.target)) hideMobileMenu();
+    }, { signal });
+    document.addEventListener("keydown", event => {
+      if (showMenuItems.value && event.key === "Escape") {
+        hideMobileMenu();
+        toggle.focus({ preventScroll: true });
+      }
+    }, { signal });
+  });
+
+  Vue.onBeforeUnmount(() => {
+    events.abort();
+    observer?.disconnect();
+    cancelAnimationFrame(frame);
+  });
+  return { homeBackground, menuColor, compactMenu, showMenuItems, hideMobileMenu, toggleMobileMenu, scrollPercent, scrollToTop };
+}
+
+// 使用真实的文章元素过滤，不对空白文本节点取 dataset，也不用负边距折叠结果。
+function useArchive() {
+  const timeline = Vue.ref(null);
+  const searchInput = Vue.ref(null);
+  const rawSearch = Vue.ref("");
+  const noResults = Vue.ref(false);
+  const normalize = value => value.toLowerCase().replace(/\s+/g, "");
+
+  const toggleYear = event => {
+    const trigger = event.currentTarget;
+    const list = document.getElementById(trigger.getAttribute("aria-controls"));
+    list.hidden = !list.hidden;
+    trigger.setAttribute("aria-expanded", String(!list.hidden));
+  };
+  Vue.watch(rawSearch, value => {
+    if (!timeline.value) return;
+    const query = normalize(value);
+    let matches = 0;
+    for (const section of timeline.value.querySelectorAll(".archive-year")) {
+      let count = 0;
+      for (const item of section.querySelectorAll("[data-title]")) {
+        item.hidden = !normalize(item.dataset.title).includes(query);
+        if (!item.hidden) count++;
+      }
+      section.hidden = !count;
+      section.querySelector(".archive-list").hidden = false;
+      section.querySelector("button").setAttribute("aria-expanded", "true");
+      matches += count;
+    }
+    noResults.value = !!query && !matches;
+  });
+
+  const clearSearch = () => {
+    rawSearch.value = "";
+    searchInput.value?.focus();
+  };
+  return { timeline, searchInput, rawSearch, noResults, clearSearch, toggleYear };
+}
+
+// 只增强正文/相册内可独立操作的图片；有链接的图片保留原本的点击语义。
+function usePreview() {
+  const preview = Vue.ref(null);
+  const previewContent = Vue.ref(null);
+  const previewShow = Vue.ref(false);
+  const events = new AbortController();
+  const { signal } = events;
+  let source = null;
+
+  const closePreview = () => {
+    if (!previewShow.value) return;
+    previewShow.value = false;
+    source?.focus({ preventScroll: true });
+    source = null;
   };
 
   Vue.onMounted(() => {
-    initHomeBackground();
-  });
+    const dialog = preview.value;
+    if (!dialog || !previewContent.value) return;
+    const closeButton = dialog.querySelector("#preview-close") || dialog;
+    const open = image => {
+      source = image;
+      previewContent.value.alt = image.alt;
+      previewContent.value.src = image.currentSrc || image.src;
+      previewShow.value = true;
+      Vue.nextTick(() => closeButton.focus({ preventScroll: true }));
+    };
 
-  return {
-    menuColor,
-    homeBackground,
-    homeClick
-  };
-};
-
-// useSearch - 搜索功能
-const useSearch = () => {
-  const rawSearch = Vue.ref("");
-  const timeline = Vue.ref(null);
-
-  const search = Vue.computed(() => {
-    return rawSearch.value.toLowerCase().replace(/\s+/g, "");
-  });
-
-  Vue.watch(search, (value) => {
-    if (!timeline.value) return;
-    
-    const timelineNodes = timeline.value.childNodes;
-    for (let i of timelineNodes) {
-      if (!value || i.dataset.title.includes(value)) {
-        i.style.opacity = 1;
-        i.style.visibility = "visible";
-        i.style.marginTop = 0;
-      } else {
-        i.style.opacity = 0;
-        i.style.visibility = "hidden";
-        i.style.marginTop = -i.offsetHeight - 30 + "px";
+    const initImages = scope => {
+      for (const image of scope.querySelectorAll("img")) {
+        if (image.closest("a, button, [data-no-preview], .no-preview, [role=button]")) continue;
+        image.classList.add("is-previewable");
+        image.setAttribute("role", "button");
+        image.setAttribute("aria-haspopup", "dialog");
+        image.setAttribute("aria-label", image.alt ? "预览：" + image.alt : "预览图片");
+        image.tabIndex = 0;
+        image.addEventListener("click", () => open(image), { signal });
+        image.addEventListener("keydown", event => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            open(image);
+          }
+        }, { signal });
       }
-    }
+    };
+    document.querySelectorAll("[data-preview-scope]").forEach(initImages);
+    document.addEventListener("particlex:decrypted", event => {
+      if (event.target.matches("[data-preview-scope]")) initImages(event.target);
+    }, { signal });
+    dialog.addEventListener("click", closePreview, { signal });
+    document.addEventListener("keydown", event => {
+      if (!previewShow.value) return;
+      if (event.key === "Escape") closePreview();
+      if (event.key === "Tab") {
+        event.preventDefault();
+        closeButton.focus({ preventScroll: true });
+      }
+    }, { signal });
   });
-
-  return {
-    rawSearch,
-    timeline
-  };
-};
-
-// usePreview - 图片预览功能
-const usePreview = () => {
-  const previewShow = Vue.ref(false);
-  const preview = Vue.ref(null);
-  const previewContent = Vue.ref(null);
-
-  const initPreview = () => {
-    const images = document.querySelectorAll("img");
-    for (let i of images) {
-      i.addEventListener("click", () => {
-        if (previewContent.value) {
-          previewContent.value.alt = i.alt;
-          previewContent.value.src = i.src;
-        }
-        previewShow.value = true;
-      });
-    }
-
-    if (preview.value) {
-      preview.value.addEventListener("click", () => {
-        previewShow.value = false;
-      });
-    }
-
-    window.addEventListener("resize", () => {
-      previewShow.value = false;
-    });
-  };
-
-  return {
-    previewShow,
-    preview,
-    previewContent,
-    initPreview
-  };
-};
+  Vue.onBeforeUnmount(() => events.abort());
+  return { preview, previewContent, previewShow, closePreview };
+}
 
 // useMath - 数学公式渲染功能
 const useMath = () => {
@@ -128,13 +241,14 @@ const useCrypto = () => {
   Vue.watch(crypto, (value) => {
     if (!cryptoInput.value || !content.value) return;
     if (typeof CryptoJS === 'undefined') return;
-    
+
     const { encrypted, shasum } = cryptoInput.value.dataset;
     try {
       const decrypted = CryptoJS.AES.decrypt(encrypted, value).toString(CryptoJS.enc.Utf8);
       if (CryptoJS.SHA256(decrypted).toString() === shasum) {
         cryptoStatus.value = "success";
         content.value.innerHTML = decrypted;
+        Vue.nextTick(() => content.value.dispatchEvent(new CustomEvent("particlex:decrypted", { bubbles: true })));
       } else {
         cryptoStatus.value = "failure";
       }
@@ -151,156 +265,31 @@ const useCrypto = () => {
   };
 };
 
-// 代码高亮由 Hexo 原生 syntax_highlighter(PrismJS) 负责；
-// 主题自定义的 hljs 高亮模块已移除（此前提及的 useHighlight 为永不执行的死代码）。
-
-/**
- * 主应用入口
- * 使用 Vue 3 Composition API 构建交互式界面
- */
 const app = Vue.createApp({
   setup() {
     const loading = Vue.ref(true);
-    const hiddenMenu = Vue.ref(false);
-    const showMenuItems = Vue.ref(false);
-    const menuColor = Vue.ref(false);
-    const scrollTopValue = Vue.ref(0);
-    const scrollPercent = Vue.ref(0);
-    const ticking = Vue.ref(false);
-    const lastScrollTime = Vue.ref(0);
-    const scrollThreshold = Vue.ref(22);
-    const renderers = Vue.ref([]);
-    const homePostsWrap = Vue.ref(null);
-
-    const { menuColor: homeMenuColor, homeBackground, homeClick } = useHome();
-    const { rawSearch, timeline } = useSearch();
-    const { previewShow, preview, previewContent, initPreview } = usePreview();
+    const navigation = usePageNavigation();
+    const archive = useArchive();
+    const preview = usePreview();
+    const encryption = useCrypto();
     const { renderMath } = useMath();
-    const { crypto, cryptoStatus, cryptoInput, content } = useCrypto();
 
-    const render = () => {
-      renderers.value.forEach(renderer => {
-        if (typeof renderer === 'function') {
-          renderer();
-        }
-      });
-    };
-
-    const getScrollPercent = () => {
-      const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-      const scrollHeight = document.documentElement.scrollHeight;
-      const windowHeight = window.innerHeight;
-      const scrollableHeight = scrollHeight - windowHeight;
-      
-      if (scrollableHeight <= 0) return 0;
-      
-      return Math.min(Math.max((scrollTop / scrollableHeight) * 100, 0), 100);
-    };
-
-    const handleScroll = () => {
-      if (!ticking.value) {
-        ticking.value = true;
-        requestAnimationFrame(() => {
-          updateScrollState();
-          ticking.value = false;
-        });
-      }
-    };
-
-    const updateScrollState = () => {
-      const newScrollTop = document.documentElement.scrollTop;
-      
-      scrollPercent.value = getScrollPercent();
-      handleMenuVisibility(newScrollTop);
-      handleMenuColor(newScrollTop);
-      handleHomePostsPosition(newScrollTop);
-      scrollTopValue.value = newScrollTop;
-    };
-
-    const handleMenuVisibility = (scrollTop) => {
-      if (scrollTop > scrollTopValue.value) {
-        hiddenMenu.value = true;
-        showMenuItems.value = false;
-      } else {
-        hiddenMenu.value = false;
-      }
-    };
-
-    const handleMenuColor = (scrollTop) => {
-      if (homePostsWrap.value) {
-        menuColor.value = scrollTop <= window.innerHeight - 100;
-      }
-    };
-
-    const handleHomePostsPosition = (scrollTop) => {
-      if (homePostsWrap.value) {
-        if (scrollTop <= 400) {
-          homePostsWrap.value.style.top = `-${scrollTop / 5}px`;
-        } else {
-          homePostsWrap.value.style.top = "-80px";
-        }
-      }
-    };
-
-    const scrollToTop = () => {
-      window.scrollTo({ 
-        top: 0, 
-        behavior: "smooth" 
-      });
-    };
-
-    const toggleMobileMenu = () => {
-      showMenuItems.value = !showMenuItems.value;
-    };
-
-    const hideMobileMenu = () => {
-      showMenuItems.value = false;
-    };
-
+    const finishLoading = () => { loading.value = false; };
+    let fallback;
     Vue.onMounted(() => {
-      window.addEventListener("scroll", handleScroll, { passive: true });
-      
-      window.addEventListener("load", () => {
-        loading.value = false;
-        handleScroll();
-        
-        if (typeof renderMathInElement !== 'undefined') {
-          renderers.value.push(renderMath);
-        }
-        
-        renderers.value.push(initPreview);
-        
-        render();
-      });
+      if (document.readyState === "complete") finishLoading();
+      else {
+        window.addEventListener("load", finishLoading, { once: true });
+        // 不让慢速图片或外部组件把可读内容一直挡住。
+        fallback = setTimeout(finishLoading, 2000);
+      }
+      renderMath();
     });
-
     Vue.onBeforeUnmount(() => {
-      window.removeEventListener("scroll", handleScroll);
+      clearTimeout(fallback);
+      window.removeEventListener("load", finishLoading);
     });
-
-    return {
-      loading,
-      hiddenMenu,
-      showMenuItems,
-      menuColor,
-      scrollTopValue,
-      scrollPercent,
-      homePostsWrap,
-      homeBackground,
-      homeClick,
-      rawSearch,
-      timeline,
-      previewShow,
-      preview,
-      previewContent,
-      crypto,
-      cryptoStatus,
-      cryptoInput,
-      content,
-      scrollToTop,
-      toggleMobileMenu,
-      hideMobileMenu
-    };
+    return { loading, ...navigation, ...archive, ...preview, ...encryption };
   }
 });
 

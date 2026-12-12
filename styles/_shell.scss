@@ -1,250 +1,404 @@
-@use "tokens" as *;
+// Both the short home cover and the narrow page header use the configured landscape.
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  overflow: clip;
+  background: linear-gradient(165deg, #564579, #ad80af 44%, #f6bdab 80%, #f7ded2);
+}
 
-@mixin baseline-340 {
-  #footer {
-    font-size: var(--font-size-sm);
-    padding-bottom: calc(var(--spacing-xl) + env(safe-area-inset-bottom));
-    padding-left: env(safe-area-inset-left);
-    padding-right: env(safe-area-inset-right);
-    text-align: center;
-    width: 100%;
+.hero-image,
+.hero-fade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
 
-    #footer-icon {
-      color: var(--color-link);
-      display: inline-block;
-      font-size: var(--font-size-lg);
-      margin: 0 var(--spacing-lg);
+.hero-image {
+  background: center 57% / cover no-repeat;
+}
+
+.hero-fade {
+  top: 80%;
+  background: linear-gradient(to bottom, transparent, var(--paper));
+}
+
+#page-cover {
+  height: max(calc(var(--menu-height) + 2.5rem), clamp(104px, 9.65vw, 139px));
+  flex: none;
+
+  .hero-image {
+    background-position: center 63%;
+  }
+}
+
+// Only one set of links. Its intrinsic width determines when the menu folds.
+#menu {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 30;
+  font-family: var(--serif);
+  color: #fff;
+  text-shadow: 0 1px 5px #27153766;
+
+  // The veil travels with the fixed links, so they stay readable over bright clouds.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 -1.75rem;
+    pointer-events: none;
+    z-index: -1;
+    background: linear-gradient(to bottom, rgb(29 14 54 / 68%), rgb(29 14 54 / 58%) 62%, transparent);
+  }
+
+  // Lighten only the empty center over the halo, never the space behind nav text.
+  @media (min-width: 920px) {
+    &[data-clear-center]::before {
+      mask-image: radial-gradient(ellipse 12% 112% at 50% 85%, #0002 12%, #000 100%);
+    }
+  }
+
+  &.menu-solid,
+  &.is-open {
+    color: var(--ink);
+    text-shadow: none;
+    background: var(--paper);
+    box-shadow: 0 1px var(--line);
+
+    &::before {
+      display: none;
+    }
+  }
+
+  a {
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline-color: currentColor;
+  }
+}
+
+.menu-bar {
+  display: flex;
+  align-items: center;
+  gap: clamp(6px, 2.5vw, 2.25rem);
+  margin-inline: max(clamp(0.75rem, 3vw, 3.75rem), env(safe-area-inset-left))
+    max(clamp(0.75rem, 3vw, 3.75rem), env(safe-area-inset-right));
+  min-height: var(--menu-height);
+  line-height: 1.35;
+
+  > * {
+    flex: none;
+  }
+}
+
+.menu-brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-inline-end: auto;
+  gap: clamp(0.25rem, 0.7vw, 0.7rem);
+  font-size: clamp(1.15rem, 1.9vw, 1.75rem);
+  letter-spacing: 0.025em;
+  font-weight: 600;
+  white-space: nowrap;
+
+  svg {
+    width: clamp(1.85rem, 4vw, 3.5rem);
+    height: auto;
+  }
+}
+
+#menu-links {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.25rem, 2.8vw, 2.75rem);
+  font-size: clamp(0.9375rem, 1.45vw, 1.2rem);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+
+  a {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    position: relative;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: auto 0.18em 0.15rem;
+      height: 2px;
+      border-radius: 2px;
+      background: currentColor;
+      transform: scaleX(0);
     }
 
-    #footer-wrap {
-      border-top: 1px solid var(--color-border-light);
-      color: var(--color-text-secondary);
-      margin: auto;
-
-      div {
-        margin: var(--spacing-xl);
-      }
+    &[aria-current]::after,
+    &:hover::after,
+    &:focus-visible::after {
+      transform: scaleX(1);
     }
   }
 }
 
-@mixin baseline-776 {
-  #loading {
-    align-items: center;
-    // 背景改为半透明：圆环之外的整屏背景会透出后面的一点内容（页面底色、顶部导航栏）；
-    // 圆心内部由 #loading-circle:after 的不透明 #e6efff 维持原样。
-    background: rgb(230 239 255 / 80%);
-    display: flex;
-    height: 100vh;
-    height: 100dvh;
-    justify-content: center;
-    position: fixed;
-    top: 0;
-    width: 100vw;
-    // word-break: keep-all;
-    z-index: 2147483647;
-    #loading-toast {
-      position: absolute;
-      display: flex;
-      align-items: center;
-      flex-direction: column;
+.menu-avatar,
+#menu-toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
 
-      h2,
-      p,
-      img {
-        margin: 10px;
-      }
+.menu-avatar img {
+  width: clamp(2rem, 3.2vw, 2.75rem);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: var(--chip);
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
 
-      img {
-        border-radius: 0;
-        height: 50px;
-      }
-    }
+@media (max-width: 540px) {
+  .menu-bar {
+    gap: 1.5vw;
+  }
 
-    #loading-circle {
-      // 原为霓虹彩虹渐变（#14ffe9 → #ffeb3b → #ff00e0），与站点配色无关，
-      // 改用主题自己的品牌渐变，与按钮等元素保持一致。
-      background: var(--color-gradient-primary);
-      border-radius: 50%;
-      height: 50vmin;
-      width: 50vmin;
-      animation: arotate 0.8s linear infinite;
-      // 边缘模糊：整块做高斯模糊，环的内外边缘随之羽化，形成柔和发光的效果。
-      // 环宽需相应加宽（见下方 :after 的 inset），否则 3px 的细环模糊后会淡到看不见。
-      filter: blur(10px);
-      h2,
-      p,
-      img {
-        z-index: 12;
-      }
-      &:after {
-        content: "";
-        position: absolute;
-        top: 20px;
-        left: 20px;
-        right: 20px;
-        bottom: 20px;
-        // 与 #loading 背景同色（--color-scrollbar-track），
-        // 让渐变呈现为一圈圆环；配合上面的 blur，环的内外边缘都会被羽化。
-        background: #e6efff;
-        border-radius: 50%;
-      }
-      @keyframes arotate {
-        0% {
-          transform: rotate(0deg);
-        }
-        100% {
-          transform: rotate(360deg);
-        }
-      }
+  #menu-links {
+    gap: 1vw;
+    letter-spacing: 0.02em;
+  }
+}
+
+@media (max-width: 370px) {
+  .menu-avatar {
+    display: none;
+  }
+}
+
+#menu-toggle {
+  display: none;
+}
+
+// A custom author name can remain longer than the row even after the links fold.
+#menu.is-compact:not(.is-measuring) .menu-brand,
+.menu-brand:only-child,
+.menu-brand:has(+ .menu-avatar) {
+  min-width: 0;
+  flex-shrink: 1;
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+// During measurement the links return to their horizontal, unwrapped shape.
+#menu.is-compact:not(.is-measuring) {
+  #menu-toggle {
+    display: grid;
+  }
+
+  #menu-links {
+    display: none;
+    position: absolute;
+    inset: 100% 0 auto;
+    max-height: calc(100vh - var(--menu-height));
+    max-height: calc(100dvh - var(--menu-height));
+    overflow: auto;
+    padding: 0.375rem 1rem max(0.75rem, env(safe-area-inset-bottom));
+    background: var(--paper);
+    border-block: 1px solid var(--line);
+    gap: 0.25rem;
+    white-space: normal;
+
+    a {
+      justify-self: center;
+      max-width: 100%;
+      padding-block: 0.625rem;
     }
   }
 
-  #main {
-    margin-right: calc(100% - 100vw);
+  &.is-open #menu-links {
+    display: grid;
+  }
+}
+
+#menu-curtain {
+  position: fixed;
+  z-index: 29;
+  inset: 0;
+  background: rgb(35 17 42 / 36%);
+}
+
+#loading,
+#preview {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+#loading {
+  z-index: 70;
+  background: var(--paper);
+  background: color-mix(in srgb, var(--paper) 84%, transparent);
+  pointer-events: none;
+}
+
+#loading-circle,
+#loading-toast {
+  grid-area: 1 / 1;
+}
+
+#loading-circle {
+  width: min(58vmin, 15rem);
+  aspect-ratio: 1;
+  border: 2px solid var(--accent);
+  border-block-start-color: var(--link);
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  box-shadow: 0 0 1rem #ed859a55, inset 0 0 1rem #ed859a55;
+}
+
+#loading-toast {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  font-family: var(--serif);
+  letter-spacing: 0.15em;
+
+  img {
+    height: 3rem;
+  }
+}
+
+img.is-previewable {
+  cursor: zoom-in;
+
+  &:focus-visible {
+    outline: 3px solid var(--link);
+    outline-offset: 3px;
+  }
+}
+
+#preview {
+  z-index: 50;
+  background: rgb(22 11 31 / 90%);
+  cursor: zoom-out;
+
+  #preview-content {
+    width: auto;
+    height: auto;
+    max-width: 94vw;
+    max-height: 85vh;
+    max-height: calc(100dvh - 8rem);
+    object-fit: contain;
+  }
+}
+
+#preview-close,
+#scrollTop {
+  position: fixed;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--link);
+  right: max(1rem, env(safe-area-inset-right));
+
+  &:hover {
+    background: var(--chip);
+  }
+}
+
+#preview-close {
+  top: max(1rem, env(safe-area-inset-top));
+
+  &:focus-visible {
+    outline-color: white;
+  }
+}
+
+#scrollTop {
+  z-index: 20;
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  box-shadow: 0 0.25rem 1rem rgb(50 21 57 / 12%);
+}
+
+#scrollProgressBar {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 31;
+  width: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--link), var(--accent));
+  pointer-events: none;
+}
+
+#footer {
+  width: var(--page-width);
+  margin: clamp(2.5rem, 6vw, 5rem) auto 0;
+  padding: 1.5rem 0 max(2rem, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.8;
+  text-align: center;
+
+  a {
+    color: var(--link);
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+// No Vue (or a slow CDN) must not leave the document under an opaque overlay.
+#layout:not([data-v-app]) {
+  #loading,
+  #preview,
+  #menu-curtain,
+  #scrollTop,
+  #scrollProgressBar {
+    display: none;
   }
 
   #menu {
-    background: #92cafa;
-    box-shadow: 0 -1px 10px 0 #9e9e9e4d;
-    font-weight: bold;
-    line-height: 50px;
-    position: fixed;
-    top: 0;
-    transition: top 0.25s ease-out;
-    width: 100vw;
-    z-index: 1004;
+    position: static;
+    background: var(--paper);
+    color: var(--ink);
+    text-shadow: none;
 
-    &.hidden {
-      top: -50px;
-    }
-
-    &.menu-color {
-      background: #0003;
-
-      #desktop-menu a,
-      #mobile-menu a,
-      #mobile-menu .title {
-        color: #fff;
-      }
-    }
-
-    #desktop-menu {
-      height: 50px;
-
-      @media (max-width: 900px) {
-        display: none;
-      }
-
-      .title {
-        color: #555;
-        display: inline-block;
-        margin-left: 60px;
-        margin-right: 5px;
-      }
-
-      a {
-        color: #555;
-        display: inline-block;
-        margin-left: 30px;
-      }
-    }
-
-    #mobile-menu {
-      min-height: 50px;
-      text-align: center;
-      padding-left: env(safe-area-inset-left);
-      padding-right: env(safe-area-inset-right);
-
-      @media (min-width: 900px) {
-        display: none;
-      }
-
-      .title {
-        color: #555;
-        cursor: pointer;
-        z-index: 1003;
-      }
-
-      .items {
-        padding: 10px 0 20px;
-        z-index: 1002;
-
-        .item {
-          display: flex;
-          justify-content: center;
-          margin: auto;
-          min-width: 200px;
-          width: 80%;
-
-          .item-icon {
-            min-width: 20px;
-            max-width: 50px;
-            width: 10%;
-          }
-
-          .item-label {
-            min-width: 100px;
-            max-width: 150%;
-            width: 20%;
-          }
-        }
-
-        a {
-          color: #555;
-        }
-      }
+    &::before {
+      display: none;
     }
   }
 
-  #menu-curtain {
-    background: #0003;
-    height: 100%;
-    left: 0;
-    position: fixed;
-    top: 0;
-    width: 100%;
-    z-index: 1001;
+  .menu-brand,
+  #menu-links {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .menu-bar,
+  #menu-links {
+    flex-wrap: wrap;
   }
 }
 
-@mixin baseline-1167 {
-  // 图片预览（theme.preview.enable）
-  #preview {
-    position: fixed;
-    inset: 0;
-    background: rgb(0 0 0 / 80%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 2000;
-    cursor: zoom-out;
-
-    #preview-content {
-      max-width: 90%;
-      max-height: 90%;
-      object-fit: contain;
-      box-shadow: 0 0 24px rgb(0 0 0 / 50%);
-      border-radius: var(--border-radius-sm, 4px);
-    }
-  }
-}
-
-@mixin baseline-1296 {
-  #image-preview {
-    background: rgba(128, 121, 180, 0.249);
-    display: none;
-    height: 100vh;
-    left: 0;
-    position: fixed;
-    top: 0;
-    width: 100vw;
-    z-index: 1000;
-    box-sizing: border-box;
-
-    img {
-      transition: transform 0.1s ease-out;
-      position: absolute;
-    }
+@media (prefers-reduced-motion: no-preference) {
+  #menu-links a::after {
+    transition: transform 160ms ease;
   }
 }
