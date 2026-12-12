@@ -1,0 +1,59 @@
+@use "tokens" as *;
+
+@mixin baseline-266 {
+  #archives {
+    .categories-tags {
+      margin: auto;
+      margin-bottom: var(--spacing-5xl);
+      max-width: var(--content-max-width);
+      text-align: center;
+      width: 100%;
+
+      span {
+        display: inline-block;
+        margin: var(--spacing-xl);
+
+        .icon {
+          color: #fff;
+          margin-left: 0;
+          margin-right: var(--spacing-xl);
+        }
+
+        a {
+          border: rgba(255, 255, 255, 0.5) 1px solid;
+          border-radius: var(--border-radius-lg);
+          color: #fff;
+          padding: var(--spacing-lg) var(--spacing-xl);
+          transition: border var(--transition-base), color var(--transition-base);
+
+          &:hover {
+            background: #fff !important;
+            border: #a5c2f5 1px solid;
+            color: var(--color-text-secondary);
+
+            .icon {
+              color: var(--color-text-secondary);
+            }
+          }
+        }
+      }
+    }
+
+    .category,
+    .tags .tag,
+    .info {
+      display: inline-block;
+      margin-right: var(--spacing-lg);
+    }
+
+    h3 {
+      margin: var(--spacing-lg) 0;
+    }
+
+    a,
+    .tag-icon,
+    .item-time {
+      color: var(--color-text-secondary);
+    }
+  }
+}

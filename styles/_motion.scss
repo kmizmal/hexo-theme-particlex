@@ -1,0 +1,110 @@
+@use "tokens" as *;
+
+@mixin baseline-1154 {
+  // 辅助类
+  .fade {
+    &-enter-active,
+    &-leave-active {
+      transition: opacity 0.3s;
+    }
+
+    &-enter-from,
+    &-leave-to {
+      opacity: 0;
+    }
+  }
+}
+
+@mixin baseline-1187 {
+  .slide {
+    &-enter-active,
+    &-leave-active {
+      transition: margin-top 0.3s, opacity 0.3s;
+    }
+
+    &-enter-from,
+    &-leave-to {
+      margin-top: -300px;
+      opacity: 0;
+    }
+  }
+
+  .into-enter-active {
+    transition: opacity 0.5s, transform 0.5s;
+  }
+
+  .into-enter-from {
+    opacity: 0;
+    transform: scale(1.1);
+  }
+
+  // 动画
+  @keyframes loop1 {
+    from {
+      transform: rotate(30deg);
+    }
+    to {
+      transform: rotate(390deg);
+    }
+  }
+
+  @keyframes loop2 {
+    from {
+      transform: rotate(60deg);
+    }
+    to {
+      transform: rotate(420deg);
+    }
+  }
+
+  @keyframes loop3 {
+    from {
+      transform: rotate(90deg);
+    }
+    to {
+      transform: rotate(450deg);
+    }
+  }
+
+  @keyframes loop4 {
+    from {
+      transform: rotate(120deg);
+    }
+    to {
+      transform: rotate(480deg);
+    }
+  }
+}
+
+@mixin baseline-1265 {
+  .quote {
+    position: absolute;
+    z-index: 9999;
+    font-weight: bold;
+    opacity: 1;
+    font-size: 0.8rem;
+    font-weight: normal;
+    text-shadow: 1px 1px 3px rgba(176, 165, 233, 0.3);
+    pointer-events: none;
+    transform-origin: center;
+    user-select: none;
+  }
+  @keyframes quote-float {
+    0% {
+      opacity: 1;
+      transform: translate(0, 0) rotate(var(--start-rotate)) scale(1);
+    }
+    40% {
+      opacity: 1;
+      transform: translate(0, -30px) rotate(var(--start-rotate)) scale(1.05);
+    }
+    80% {
+      opacity: 0.9;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(var(--end-x), var(--end-y)) rotate(var(--end-rotate))
+        scale(0.9);
+    }
+  }
+}
