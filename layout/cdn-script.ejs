@@ -1,0 +1,21 @@
+<% const asset = cdn_script(name); %>
+<script src="<%= asset.src %>" integrity="<%= asset.sri %>" crossorigin="anonymous"
+        data-fallback="<%= asset.urls.cdnjs %>"></script>
+<script>
+  // A failed script element cannot be retried by mutating its src. Use a fresh,
+  // identically pinned element on the first visit, before the service worker takes over.
+  if (!window.<%= name === "vue" ? "Vue" : "jQuery" %> && !navigator.serviceWorker?.controller) {
+    window.<%= name === "vue" ? "particlexVueReady" : "particlexJqueryReady" %> = new Promise(resolve => {
+      const original = document.currentScript.previousElementSibling;
+      const fallback = document.createElement("script");
+      fallback.src = original.dataset.fallback;
+      fallback.integrity = original.integrity;
+      fallback.crossOrigin = "anonymous";
+      fallback.async = false;
+      // A stalled backup must not keep the comment controls waiting indefinitely.
+      const timer = setTimeout(() => { fallback.remove(); resolve(); }, 6000);
+      fallback.onload = fallback.onerror = () => { clearTimeout(timer); resolve(); };
+      document.head.appendChild(fallback);
+    });
+  }
+</script>

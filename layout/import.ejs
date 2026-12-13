@@ -1,10 +1,6 @@
 <link rel="preconnect" href="https://s4.zstatic.net" />
 
-<script
-  src="https://s4.zstatic.net/ajax/libs/vue/3.5.22/vue.global.prod.min.js"
-  integrity="sha384-dXO0tVOGNl1wgAWAtcOqxLmhahhsemOLpJUgOyUx7VUwhfwkaS10/zJAzmaB+wM7"
-  crossorigin="anonymous"
-></script>
+<%- partial("cdn-script", { name: "vue" }) %>
 <%
   // Leave pages with private/custom markup and other integrations on their existing dependencies.
   const encrypted = theme.crypto.enable && typeof page.secret !== "undefined";
@@ -20,11 +16,7 @@
 <link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/firacode/6.2.0/fira_code.css" />
 <% } %>
 <% if (type !== "index" && !plainPost) { %>
-<script
-  src="https://s4.zstatic.net/ajax/libs/jquery/3.7.1/jquery.slim.min.js"
-  integrity="sha384-5AkRS45j4ukf+JbWAfHL8P4onPA9p0KwwP7pUdjSQA3ss9edbJUJc/XcYAiheSSz"
-  crossorigin="anonymous"
-></script>
+<%- partial("cdn-script", { name: "jquery" }) %>
 <% } %>
 <% if (theme.polyfill.enable) { %>
 <script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=<%- theme.polyfill.features %>"></script>

@@ -122,5 +122,6 @@
     <% if (theme.span.enable) { %>
       <script src="<%= url_for('/js/span.js') %>"></script>
     <% } %>
+    <script async fetchpriority="low" src="<%= url_for('/js/cdn-race.js') %>"></script>
   </body>
 </html>

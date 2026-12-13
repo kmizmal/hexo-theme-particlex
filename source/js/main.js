@@ -265,7 +265,7 @@ const useCrypto = () => {
   };
 };
 
-const app = window.Vue?.createApp({
+const createSite = () => window.Vue?.createApp({
   setup() {
     const loading = Vue.ref(true);
     const navigation = usePageNavigation();
@@ -293,8 +293,13 @@ function guardHomeCover() {
   else image.addEventListener("error", () => source.remove(), { once: true });
 }
 
-guardHomeCover();
-if (app) {
+function mountSite() {
+  const app = createSite();
+  if (!app) return;
   app.mount("#layout");
   guardHomeCover();
 }
+
+guardHomeCover();
+if (window.particlexVueReady) window.particlexVueReady.then(mountSite);
+else mountSite();

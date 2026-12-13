@@ -1,5 +1,6 @@
 <script>
-(() => {
+(async () => {
+  if (window.particlexVueReady) await window.particlexVueReady;
   const box = document.getElementById("twikoo-container");
   const button = document.getElementById("twikoo-request");
   if (!box || !button) return;
@@ -17,8 +18,8 @@
         script.remove();
         reject(new Error("Twikoo unavailable"));
       }
-      script.src = "https://s4.zstatic.net/npm/twikoo@1.6.44/dist/twikoo.min.js";
-      script.integrity = "sha384-dZ/hSVfTPHuzXyECOYCetAvMd0cgqWxN5Fh+mwo86PV4GdU9xgQ/MNzh/YM/lotR";
+      script.src = "<%= cdn_script('twikoo').src %>";
+      script.integrity = "<%= cdn_script('twikoo').sri %>";
       script.crossOrigin = "anonymous";
       script.onload = () => {
         clearTimeout(timer);
