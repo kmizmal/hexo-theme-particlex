@@ -34,6 +34,8 @@
   box-shadow: 0 0 2.5rem color-mix(in srgb, var(--paper) 32%, transparent);
 
   h1, p {
+    position: relative;
+    z-index: 1;
     margin: 0;
     max-width: 100%;
     overflow-wrap: anywhere;
@@ -55,22 +57,22 @@
   .loop {
     position: absolute;
     inset: 0;
-    border: 1px solid rgb(255 255 255 / 84%);
-    border-radius: 49% 51% 47% 53% / 50% 49% 51% 50%;
-    box-shadow: 0 0 .6rem rgb(255 211 229 / 44%);
+    border: 1.5px solid rgb(255 250 245 / 96%);
+    border-radius: 43% 57% 47% 53% / 54% 46% 55% 45%;
+    box-shadow: 0 0 0 1px rgb(79 40 95 / 30%), 0 0 .75rem rgb(255 194 219 / 67%);
     pointer-events: none;
   }
 
   .loop:nth-child(2) {
     inset: -2% 2% 2% -2%;
-    border-radius: 53% 47% 51% 49% / 47% 51% 49% 53%;
-    opacity: .8;
+    border-radius: 56% 44% 53% 47% / 44% 54% 46% 56%;
+    opacity: .88;
   }
 
   .loop:nth-child(3) {
     inset: 1.5% -1.5% -1.5% 1.5%;
-    border-radius: 47% 53% 46% 54% / 52% 47% 53% 48%;
-    opacity: .7;
+    border-radius: 47% 53% 42% 58% / 58% 46% 54% 42%;
+    opacity: .82;
   }
 }
 
@@ -124,6 +126,10 @@
 
 #home-posts .post {
   border-bottom: 1px solid var(--line);
+}
+
+#home-posts > article.post:nth-of-type(even) {
+  background-color: rgb(128 128 128 / 12%);
 }
 
 #home-posts .post-row {

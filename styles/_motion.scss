@@ -27,18 +27,32 @@
     animation: particlex-turn 2.8s linear infinite;
   }
 
-  // A small arc keeps the lines around the text even when the title makes the halo taller.
+  // Asymmetric contours make the rotation visible while the title stays still.
   #home-info .loop {
-    --turn-angle: 8deg;
-    animation: particlex-turn 10s ease-in-out infinite alternate;
+    animation: particlex-turn 10s linear infinite;
 
     &:nth-child(2) {
-      --turn-angle: -9deg;
       animation-duration: 14s;
+      animation-direction: reverse;
     }
 
     &:nth-child(3) {
       animation-duration: 18s;
+      animation-delay: -5s;
+
+      // A single reference point keeps the rotation legible against a bright sky.
+      &::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 47%;
+        translate: -50% -60%;
+        width: .4rem;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: var(--accent);
+        box-shadow: 0 0 0 1px #fffaf5, 0 0 .45rem rgb(79 40 95 / 65%);
+      }
     }
   }
 
