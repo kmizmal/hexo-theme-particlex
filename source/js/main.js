@@ -293,6 +293,72 @@ function guardHomeCover() {
   else image.addEventListener("error", () => source.remove(), { once: true });
 }
 
+// Bind the native buttons after Vue has replaced the navigation (or failed to load).
+function bindColorMenu(select) {
+  const trigger = document.getElementById("color-mode");
+  const menu = document.getElementById("color-menu");
+  const entries = Array.from(menu.querySelectorAll('[role="menuitemradio"]'));
+  const close = (restoreFocus = false) => {
+    menu.hidden = true;
+    trigger.setAttribute("aria-expanded", "false");
+    if (restoreFocus) trigger.focus({ preventScroll: true });
+  };
+
+  trigger.disabled = false;
+  trigger.addEventListener("click", () => {
+    if (!menu.hidden) return close();
+    menu.hidden = false;
+    trigger.setAttribute("aria-expanded", "true");
+    menu.querySelector('[aria-checked="true"]').focus();
+  });
+  trigger.addEventListener("keydown", event => {
+    if (!["ArrowDown", "ArrowUp"].includes(event.key)) return;
+    event.preventDefault();
+    if (menu.hidden) trigger.click();
+    entries[event.key === "ArrowDown" ? 0 : entries.length - 1].focus();
+  });
+
+  entries.forEach(entry => {
+    entry.addEventListener("click", () => {
+      select(entry.value);
+      close(true);
+    });
+  });
+  menu.addEventListener("keydown", event => {
+    // Restore the natural tab order from the trigger, not a row with tabindex=-1.
+    if (event.key === "Tab") return close(true);
+    const i = entries.indexOf(event.target);
+    const n = entries.length;
+    const next = { ArrowDown: (i + 1) % n, ArrowUp: (i + n - 1) % n, Home: 0, End: n - 1 };
+    if (!Object.hasOwn(next, event.key)) return;
+    event.preventDefault();
+    entries[next[event.key]].focus();
+  });
+
+  const box = trigger.parentElement;
+  box.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !menu.hidden) {
+      event.preventDefault();
+      event.stopPropagation();
+      close(true);
+    }
+  });
+  const dismiss = event => {
+    if (!menu.hidden && !box.contains(event.target)) close();
+  };
+  document.addEventListener("pointerdown", dismiss);
+  document.addEventListener("focusin", dismiss);
+
+  return mode => {
+    const current = entries.find(entry => entry.value === mode);
+    const name = current.querySelector("span").textContent;
+    for (const entry of entries) entry.setAttribute("aria-checked", String(entry === current));
+    trigger.querySelector("span").textContent = name;
+    trigger.querySelector("path").setAttribute("d", current.querySelector("path").getAttribute("d"));
+    trigger.setAttribute("aria-label", "外观模式：" + name);
+  };
+}
+
 function mountSite() {
   const app = createSite();
   if (!app) return;

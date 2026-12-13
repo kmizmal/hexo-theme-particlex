@@ -5,7 +5,7 @@
     const key = "particlex-color-mode";
     const root = document.documentElement;
     const dark = window.matchMedia("(prefers-color-scheme: dark)");
-    let picker;
+    let render;
     let mode = "system";
 
     function apply() {
@@ -13,7 +13,7 @@
       root.dataset.colorMode = mode;
       root.dataset.theme = theme;
       root.style.colorScheme = theme;
-      if (picker) picker.value = mode;
+      if (render) render(mode);
     }
 
     function restore() {
@@ -38,15 +38,13 @@
     document.addEventListener("DOMContentLoaded", async () => {
       // Vue replaces the menu when mounting, including after a CDN fallback.
       if (window.particlexVueReady) await window.particlexVueReady;
-      picker = document.getElementById("color-mode");
-      if (!picker) return;
-      picker.value = mode;
-      picker.disabled = false;
-      picker.addEventListener("change", () => {
-        mode = picker.value;
+      if (typeof bindColorMenu !== "function") return;
+      render = bindColorMenu(value => {
+        mode = value;
         apply();
         try { localStorage.setItem(key, mode); } catch {}
       });
+      render(mode);
     }, { once: true });
   })();
 </script>

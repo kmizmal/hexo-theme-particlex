@@ -22,13 +22,30 @@
         <% }); %>
       </nav>
     <% } %>
-    <label class="menu-appearance" title="外观模式">
-      <select id="color-mode" aria-label="外观模式" autocomplete="off" disabled>
-        <option value="system">跟随系统</option>
-        <option value="light">浅色模式</option>
-        <option value="dark">深色模式</option>
-      </select>
-    </label>
+    <%
+      const modes = [
+        ["system", "跟随系统", "M4 4h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1ZM12 16v4m-4 0h8"],
+        ["light", "浅色模式", "M16.5 12a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"],
+        ["dark", "深色模式", "M20.5 14.3A9 9 0 0 1 9.7 3.5a9 9 0 1 0 10.8 10.8Z"]
+      ];
+    %>
+    <div class="menu-appearance">
+      <button id="color-mode" type="button" aria-label="外观模式" aria-haspopup="menu"
+              aria-expanded="false" aria-controls="color-menu" @click="hideMobileMenu" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path /></svg>
+        <span></span>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+      </button>
+      <div id="color-menu" role="menu" aria-label="外观模式" hidden>
+        <% modes.forEach(([value, name, icon]) => { %>
+          <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" value="<%= value %>">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="<%= icon %>"/></svg>
+            <span><%= name %></span>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3 3 7-7"/></svg>
+          </button>
+        <% }); %>
+      </div>
+    </div>
     <% if (theme.avatar) { %>
       <a class="menu-avatar" href="<%= aboutHref %>" aria-label="关于作者">
         <img src="<%= url_for(theme.avatar) %>" alt="" width="44" height="44" />
