@@ -2,13 +2,19 @@
 # https://github.com/theme-particlex/hexo-theme-particlex
 
 # Avatar image
-avatar: https://img.zmal.top/avatar.png
+avatar: https://img.zmal.top/avatar-256.webp
+favicon: https://img.zmal.top/avatar.png
 
 arrow: https://img.zmal.top/2025/0905/Arrow.175qf571ue.ico
 
 # Home page background image
 background:
   - https://img.zmal.top/2025/0905/brackgroud.86tzx1jeol.jpg
+
+# Optional mobile WebP for one exact home cover only. Remove this block to use the original everywhere.
+background_mobile:
+  source: https://img.zmal.top/2025/0905/brackgroud.86tzx1jeol.jpg
+  src: https://img.zmal.top/2025/0905/brackgroud-1024.webp
 
 # Loading image
 loading: https://img.zmal.top/2025/0905/loading.7i0qd0vvo5.gif

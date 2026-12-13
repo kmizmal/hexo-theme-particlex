@@ -283,4 +283,18 @@ const app = window.Vue?.createApp({
   }
 });
 
-app?.mount("#layout");
+// <picture> does not fall back on a failed download. Check both the initial image
+// and its Vue replacement so an early 404 is not retried during mount.
+function guardHomeCover() {
+  const image = document.querySelector("#home-head picture > #home-background");
+  const source = image?.parentElement.querySelector("source");
+  if (!source) return;
+  if (image.complete && !image.naturalWidth) source.remove();
+  else image.addEventListener("error", () => source.remove(), { once: true });
+}
+
+guardHomeCover();
+if (app) {
+  app.mount("#layout");
+  guardHomeCover();
+}

@@ -2,11 +2,24 @@
   const sources = [].concat(theme.background || []).filter(Boolean);
   const images = sources.map(src => url_for(src));
   const isCompact = typeof compact !== "undefined" && compact === true;
+  const variant = theme.background_mobile;
+  const media = "(max-width: 800px)";
+  const mobile = !isCompact && sources.length === 1 && sources[0] === variant?.source &&
+    typeof variant.src === "string" && /^https:\/\/[^\s,]+$/i.test(variant.src) && variant.src !== sources[0]
+    ? variant.src : null;
 %>
 <% if (preload) { %>
-  <% if (images.length === 1) { %>
+  <% if (mobile) { %>
+    <link rel="preload" as="image" href="<%= mobile %>" type="image/webp" media="<%= media %>" fetchpriority="high" />
+    <link rel="preload" as="image" href="<%= images[0] %>" media="not all and <%= media %>" fetchpriority="high" />
+  <% } else if (images.length === 1) { %>
     <link rel="preload" as="image" href="<%= images[0] %>" fetchpriority="high" />
   <% } %>
+<% } else if (mobile) { %>
+  <picture class="hero-image">
+    <source media="<%= media %>" type="image/webp" srcset="<%= mobile %>" />
+    <img id="home-background" class="hero-image" src="<%= images[0] %>" fetchpriority="high" alt="" />
+  </picture>
 <% } else if (images.length === 1) { %>
   <img <% if (!isCompact) { %>id="home-background" <% } %>class="hero-image" src="<%= images[0] %>"
        fetchpriority="<%= isCompact ? "low" : "high" %>" alt="" />
