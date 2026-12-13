@@ -1,0 +1,53 @@
+// The About page uses the article layout with an optional author card.
+.author-info {
+  display: grid;
+  justify-items: center;
+  gap: .6rem;
+  margin-block: 1.5rem 2rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+
+  .author-avatar {
+    display: block;
+    object-fit: cover;
+    border-radius: 50%;
+  }
+
+  .author-name {
+    margin: 0;
+    font: 700 1.5rem / 1.4 var(--serif);
+  }
+
+  .author-description, #hitokoto {
+    color: var(--muted);
+    line-height: 1.75;
+  }
+
+  .author-description p, #hitokoto {
+    margin: 0;
+  }
+
+  .author-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .25rem 1rem;
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      gap: .35rem;
+    }
+  }
+
+  a[href] {
+    color: var(--link);
+    text-decoration: underline;
+    text-underline-offset: .22em;
+  }
+
+  #hitokoto {
+    font-size: .9375rem;
+  }
+}

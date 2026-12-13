@@ -82,6 +82,11 @@
   <% } %>
 </style>
 <% } %>
-<link rel="stylesheet" href="<%- url_for("/css/main.css") %>" /> <% if
-(type==="photo") { %> <link rel="stylesheet" href="<%- url_for("/css/photo.css")
-%>" /> <%}%>
+<%
+  // Match layout.ejs: ordinary pages (including About) use the article template.
+  const pageStyle = type === "index" ? "home"
+    : ["archives", "tags", "categories"].includes(type) ? "archive"
+    : type === "photo" ? "photo" : "article";
+%>
+<link rel="stylesheet" href="<%= url_for("/css/main.css") %>" />
+<link rel="stylesheet" href="<%= url_for("/css/" + pageStyle + ".css") %>" />

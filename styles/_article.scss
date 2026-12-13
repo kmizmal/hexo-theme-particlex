@@ -1,3 +1,5 @@
+@use "crypto";
+
 .article {
   width: min(100%, var(--reading-width), var(--page-width));
   margin-inline: auto;
@@ -182,23 +184,6 @@
   blockquote > :first-child { margin-block-start: 0; }
   > :last-child,
   blockquote > :last-child { margin-block-end: 0; }
-}
-
-:is(.article, .photodiv) #crypto {
-  display: block;
-  width: 100%;
-  min-height: 44px;
-  padding: 0.7rem 0.9rem;
-  margin-block: 1.25rem;
-  font: inherit;
-  color: var(--ink);
-  background: var(--surface);
-  border: 1px solid var(--muted);
-  border-radius: 0.5rem;
-
-  &::placeholder { color: var(--muted); opacity: 1; }
-  &.failure { border-color: var(--date); border-width: 2px; }
-  &.success { display: none; }
 }
 
 .article > #comment {

@@ -1,3 +1,5 @@
+@use "../../styles/crypto";
+
 .photodiv {
   width: var(--page-width);
   margin: clamp(1.25rem, 3vw, 2.5rem) auto;

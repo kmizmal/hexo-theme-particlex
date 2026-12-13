@@ -1,9 +1,5 @@
-// Hexo publishes only this entry and the optional photo stylesheet.
+// Shared across all layouts; import.ejs appends one page-specific stylesheet.
 @use "../../styles/tokens";
 @use "../../styles/base";
 @use "../../styles/shell";
-@use "../../styles/home";
-@use "../../styles/article";
-@use "../../styles/code";
-@use "../../styles/archive";
 @use "../../styles/motion";
