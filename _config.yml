@@ -13,6 +13,11 @@ background:
 # Loading image
 loading: https://img.zmal.top/2025/0905/loading.7i0qd0vvo5.gif
 
+# Optional intrinsic image dimensions [width, height] for article layout; no downloads at build time.
+image_dimensions:
+  "https://cdn.jsdelivr.net/gh/kmizmal/DormTempPlugin@main/docs/preview.png": [1000, 460]
+  "https://cdn.jsdelivr.net/gh/kmizmal/mchose-battery@main/preview.png": [548, 296]
+
 # Optional colors for category and tag
 colors:
     - "#ffa2c4"

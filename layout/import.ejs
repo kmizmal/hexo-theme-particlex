@@ -5,17 +5,21 @@
   integrity="sha384-dXO0tVOGNl1wgAWAtcOqxLmhahhsemOLpJUgOyUx7VUwhfwkaS10/zJAzmaB+wM7"
   crossorigin="anonymous"
 ></script>
-<%# The index renders plain excerpts, inline SVG navigation and no code or jQuery widgets. %>
-<% if (type !== "index") { %>
-<link
-  rel="stylesheet"
-  href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css"
-/>
-<link
-  rel="stylesheet"
-  href="https://s4.zstatic.net/ajax/libs/firacode/6.2.0/fira_code.css"
-/>
-
+<%
+  // Leave pages with private/custom markup and other integrations on their existing dependencies.
+  const encrypted = theme.crypto.enable && typeof page.secret !== "undefined";
+  const content = page.content || "";
+  const plainPost = is_post() && !encrypted && !/<script\b|\son\w+\s*=/i.test(content) &&
+    !(page.comments && (theme.gitalk.enable || theme.waline.enable || theme.giscus.enable));
+  const needsPrism = type === "post" && (encrypted || /<pre\b[^>]*>\s*<code\b/i.test(content));
+%>
+<% if (type !== "index" && (!plainPost || /\bfa[srbl]?\b|fa-/i.test(content))) { %>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<% } %>
+<% if (type !== "index" && (!plainPost || /<(?:pre|code|kbd)\b/i.test(content))) { %>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/firacode/6.2.0/fira_code.css" />
+<% } %>
+<% if (type !== "index" && !plainPost) { %>
 <script
   src="https://s4.zstatic.net/ajax/libs/jquery/3.7.1/jquery.slim.min.js"
   integrity="sha384-5AkRS45j4ukf+JbWAfHL8P4onPA9p0KwwP7pUdjSQA3ss9edbJUJc/XcYAiheSSz"
@@ -26,23 +30,8 @@
 <script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=<%- theme.polyfill.features %>"></script>
 <% } %>
 
-<% // Encrypted posts add their code after decryption, so keep the enhancer available.
-  const needsPrism = type === "post" && (
-    (theme.crypto.enable && typeof page.secret !== "undefined") || /<pre\b[^>]*>\s*<code\b/i.test(page.content || "")
-  );
-%>
 <% if (theme.prismjs.enable && needsPrism) { %>
-<!-- PrismJS 样式 -->
-<link
-  rel="stylesheet"
-  href="https://cdn.jsdelivr.net/npm/prismjs/themes/<%= theme.prismjs.theme %>.min.css"
-/>
-<% if (theme.prismjs.lineNumbers) { %>
-<link
-  rel="stylesheet"
-  href="https://cdn.jsdelivr.net/npm/prismjs/plugins/line-numbers/prism-line-numbers.min.css"
-/>
-<% } %>
+<%- partial("prism") %>
 <!-- PrismJS 高亮脚本 -->
 <script defer src="<%= url_for('/js/PrismJS.js') %>"></script>
 
@@ -75,13 +64,24 @@
   rel="stylesheet"
   href="https://s4.zstatic.net/ajax/libs/waline/2.15.8/waline-meta.min.css"
 />
-<% } %> <% if (theme.twikoo.enable) { %>
-<script
-  src="https://s4.zstatic.net/npm/twikoo@1.6.44/dist/twikoo.min.js"
-  integrity="sha384-dZ/hSVfTPHuzXyECOYCetAvMd0cgqWxN5Fh+mwo86PV4GdU9xgQ/MNzh/YM/lotR"
-  crossorigin="anonymous"
-></script>
-<% } %> <% } %> <% if (type === "index") { %>
-<% } %> <link rel="stylesheet" href="<%- url_for("/css/main.css") %>" /> <% if
+<% } %> <% } %>
+<%
+  // Reserve only known, dimensionless images. The decoded ratio still wins if the file changes.
+  const dimensions = is_post() && !encrypted ? Object.entries(theme.image_dimensions || {}).filter(([src, size]) =>
+    /^https?:\/\/[\w./@%-]+$/.test(src) && String(page.content || "").includes(src) &&
+    Array.isArray(size) && size.length === 2 && size.every(n => Number.isSafeInteger(n) && n > 0)
+  ) : [];
+%>
+<% if (dimensions.length) { %>
+<style>
+  <% for (const [src, [width, height]] of dimensions) { %>
+  .article-body img[src="<%= src %>"]:not([width]):not([height]) {
+    width: min(100%, <%= width %>px);
+    aspect-ratio: auto <%= width %> / <%= height %>;
+  }
+  <% } %>
+</style>
+<% } %>
+<link rel="stylesheet" href="<%- url_for("/css/main.css") %>" /> <% if
 (type==="photo") { %> <link rel="stylesheet" href="<%- url_for("/css/photo.css")
 %>" /> <%}%>

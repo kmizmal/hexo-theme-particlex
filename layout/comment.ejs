@@ -54,13 +54,5 @@
 </script>
 <% } %>
 <% if (theme.twikoo.enable) { %>
-<script>
-    twikoo.init({
-        el: "#twikoo-container",
-        envId: "<%- theme.twikoo.envID %>",
-        region: "<%- theme.twikoo.region %>",
-        path: <%- theme.twikoo.path %>,
-        lang: "<%- theme.twikoo.lang %>",
-    })
-</script>
+<%- partial("twikoo") %>
 <% } %>

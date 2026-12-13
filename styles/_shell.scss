@@ -38,6 +38,7 @@ img.hero-image {
 
   .hero-image {
     background-position: center 63%;
+    object-position: center 63%;
   }
 }
 
@@ -381,7 +382,21 @@ img.is-previewable {
     display: none;
   }
 
-  #menu {
+  // Keep the article in the same position before and after Vue mounts.
+  // A wrapped, no-JS menu can grow this row instead of covering the article.
+  &.post-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+
+    #menu, #page-cover { grid-area: 1 / 1; }
+    #menu {
+      position: relative;
+      align-self: start;
+    }
+  }
+
+  &:not(.post-page) #menu {
     position: static;
     background: var(--paper);
     color: var(--ink);

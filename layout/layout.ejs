@@ -55,7 +55,8 @@
     <% } %>
   </head>
   <body>
-    <div id="layout">
+    <div id="layout"<% if (is_post()) { %> class="post-page"<% } %>>
+      <% if (!is_post()) { %>
       <transition name="fade">
         <div id="loading" role="status" v-if="loading">
           <div id="loading-circle" aria-hidden="true"></div>
@@ -65,13 +66,18 @@
           </div>
         </div>
       </transition>
+      <% } %>
 
       <a class="skip-link" href="<%= is_home() ? '#home-posts-wrap' : '#main' %>">跳到正文</a>
       <%- partial("menu", { navItems, activeMenu, aboutHref }) %>
       <% if (type !== "index") { %>
         <div id="page-cover" class="hero" aria-hidden="true">
-          <div class="hero-image" ref="homeBackground"
-            data-images="<%= JSON.stringify(backgrounds) %>"></div>
+          <% if (is_post() && backgrounds.length === 1) { %>
+            <%- partial("home-cover", { preload: false, compact: true }) %>
+          <% } else { %>
+            <div class="hero-image" ref="homeBackground"
+              data-images="<%= JSON.stringify(backgrounds) %>"></div>
+          <% } %>
           <div class="hero-fade"></div>
         </div>
       <% } %>

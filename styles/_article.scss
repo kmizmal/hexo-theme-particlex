@@ -203,6 +203,25 @@
 
 .article > #comment {
   margin-top: 2.5rem;
+  scroll-margin-top: var(--menu-height);
   padding-top: 2rem;
   border-top: 1px solid var(--line);
 }
+
+#twikoo-container {
+  scroll-margin-top: calc(var(--menu-height) + 1rem);
+}
+
+#twikoo-request {
+  min-height: 44px;
+  padding: .5rem 1rem;
+  color: var(--link);
+  background: var(--chip);
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  cursor: pointer;
+
+  &:disabled { cursor: progress; }
+}
+
+#twikoo-status { font-size: .9rem; }

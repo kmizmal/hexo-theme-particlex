@@ -60,7 +60,16 @@
   <% if (comments.length) { %>
     <section id="comment" aria-label="评论">
       <% comments.forEach(name => { %>
-        <div id="<%= name %>-container"<% if (name === "giscus") { %> class="giscus"<% } %>></div>
+        <% if (name === "twikoo") { %>
+          <div id="twikoo-container" v-pre>
+            <button type="button" id="twikoo-request" hidden>加载评论</button>
+            <span id="twikoo-status" role="status"></span>
+            <noscript>启用 JavaScript 后可查看评论。</noscript>
+            <div id="twikoo-mount"></div>
+          </div>
+        <% } else { %>
+          <div id="<%= name %>-container"<% if (name === "giscus") { %> class="giscus"<% } %>></div>
+        <% } %>
       <% }); %>
     </section>
   <% } %>

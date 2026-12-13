@@ -1,0 +1,90 @@
+<script>
+(() => {
+  const box = document.getElementById("twikoo-container");
+  const button = document.getElementById("twikoo-request");
+  if (!box || !button) return;
+  const status = document.getElementById("twikoo-status");
+  let observer;
+  let started = false;
+
+  function getClient() {
+    if (window.twikoo?.init) return Promise.resolve(window.twikoo);
+    return new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      const timer = setTimeout(fail, 15000);
+      function fail() {
+        clearTimeout(timer);
+        script.remove();
+        reject(new Error("Twikoo unavailable"));
+      }
+      script.src = "https://s4.zstatic.net/npm/twikoo@1.6.44/dist/twikoo.min.js";
+      script.integrity = "sha384-dZ/hSVfTPHuzXyECOYCetAvMd0cgqWxN5Fh+mwo86PV4GdU9xgQ/MNzh/YM/lotR";
+      script.crossOrigin = "anonymous";
+      script.onload = () => {
+        clearTimeout(timer);
+        if (window.twikoo?.init) resolve(window.twikoo);
+        else fail();
+      };
+      script.onerror = fail;
+      document.head.appendChild(script);
+    });
+  }
+
+  async function load() {
+    if (started) return;
+    started = true;
+    observer?.disconnect();
+    button.disabled = true;
+    status.textContent = "正在加载评论…";
+    let timer;
+    try {
+      const client = await getClient();
+      // init resolves when the widget mounts, before its first list request finishes.
+      timer = setTimeout(() => {
+        status.textContent = "还没收到评论列表，可点击评论数旁的刷新图标重试。";
+      }, 12000);
+      await client.init({
+        el: "#twikoo-mount",
+        envId: <%- JSON.stringify(theme.twikoo.envID || "").replace(/</g, "\\u003c") %>,
+        region: <%- JSON.stringify(theme.twikoo.region || "").replace(/</g, "\\u003c") %>,
+        path: <%- theme.twikoo.path || "location.pathname" %>,
+        lang: <%- JSON.stringify(theme.twikoo.lang || "").replace(/</g, "\\u003c") %>,
+        onCommentLoaded() {
+          clearTimeout(timer);
+          status.textContent = "";
+        }
+      });
+      // Keep native refresh, login and unsent drafts inside the mounted widget.
+      status.textContent = "";
+      button.hidden = true;
+      window.removeEventListener("hashchange", checkHash);
+    } catch {
+      clearTimeout(timer);
+      started = false;
+      status.textContent = "评论暂时无法加载。";
+      button.textContent = "重试";
+      button.disabled = false;
+    }
+  }
+
+  function checkHash() {
+    let id = location.hash.slice(1);
+    try { id = decodeURIComponent(id); } catch { return; }
+    // A linked reply may have a generated ID that doesn't exist until Twikoo renders.
+    if (!id || (document.getElementById(id) && !["comment", "twikoo-container"].includes(id))) return;
+    if (id === "twikoo" || id === "comments") box.scrollIntoView();
+    load();
+  }
+
+  button.hidden = false;
+  button.addEventListener("click", load);
+  window.addEventListener("hashchange", checkHash);
+  if (typeof IntersectionObserver === "function") {
+    observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) load();
+    }, { rootMargin: "160px 0px" });
+    observer.observe(button);
+  }
+  checkHash();
+})();
+</script>
