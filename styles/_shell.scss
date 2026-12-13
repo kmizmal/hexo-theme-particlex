@@ -20,6 +20,13 @@
   background: center 57% / cover no-repeat;
 }
 
+img.hero-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 57%;
+}
+
 .hero-fade {
   top: 80%;
   background: linear-gradient(to bottom, transparent, var(--paper));

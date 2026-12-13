@@ -25,8 +25,12 @@
 <script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=<%- theme.polyfill.features %>"></script>
 <% } %>
 
-<!-- PrismJS -->
-<% if (theme.prismjs.enable) { %>
+<% // Encrypted posts add their code after decryption, so keep the enhancer available.
+  const needsPrism = type === "post" && (
+    (theme.crypto.enable && typeof page.secret !== "undefined") || /<pre\b[^>]*>\s*<code\b/i.test(page.content || "")
+  );
+%>
+<% if (theme.prismjs.enable && needsPrism) { %>
 <!-- PrismJS 样式 -->
 <link
   rel="stylesheet"
@@ -39,7 +43,7 @@
 />
 <% } %>
 <!-- PrismJS 高亮脚本 -->
-<script src="<%- url_for('/js/PrismJS.js') %>"></script>
+<script defer src="<%= url_for('/js/PrismJS.js') %>"></script>
 
 <% } %>
 

@@ -4,8 +4,12 @@
   const description = String(config.description || "").trim().replace(/日子里(?=发现)/, "$&\n");
 %>
 <header id="home-head" class="hero">
-  <div id="home-background" class="hero-image" ref="homeBackground"
-       data-images="<%= JSON.stringify(images) %>" aria-hidden="true"></div>
+  <% if (images.length === 1) { %>
+    <img id="home-background" class="hero-image" src="<%= images[0] %>" fetchpriority="high" alt="" />
+  <% } else { %>
+    <div id="home-background" class="hero-image" ref="homeBackground"
+         data-images="<%= JSON.stringify(images) %>" aria-hidden="true"></div>
+  <% } %>
   <div class="hero-fade" aria-hidden="true"></div>
   <a id="home-info" href="#home-posts-wrap" aria-label="<%= config.title %>，跳到最近更新">
     <span class="loop" aria-hidden="true"></span>

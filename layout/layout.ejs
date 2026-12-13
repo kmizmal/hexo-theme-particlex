@@ -6,6 +6,7 @@
   if (is_archive()) type = "archives";
   if (page.layout === "photo") type = "photo";
 
+  const backgrounds = [].concat(theme.background || []).filter(Boolean).map(src => url_for(src));
   let title = page.title;
   if (is_category()) title = "Categories: " + page.category;
   if (is_tag()) title = "Tags: " + page.tag;
@@ -44,6 +45,10 @@
     <meta name="description" content="<%= config.description %>" />
     <meta name="keywords" content="<%= config.keywords %>" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <%# Preload only a known cover; multiple backgrounds are chosen randomly per visit. %>
+    <% if (type === "index" && backgrounds.length === 1) { %>
+      <link rel="preload" as="image" href="<%= backgrounds[0] %>" fetchpriority="high" />
+    <% } %>
     <% if (theme.avatar) { %>
       <link rel="icon" href="<%= url_for(theme.avatar) %>" />
     <% } %>
@@ -69,7 +74,7 @@
       <% if (type !== "index") { %>
         <div id="page-cover" class="hero" aria-hidden="true">
           <div class="hero-image" ref="homeBackground"
-            data-images="<%= JSON.stringify([].concat(theme.background || []).filter(Boolean).map(src => url_for(src))) %>"></div>
+            data-images="<%= JSON.stringify(backgrounds) %>"></div>
           <div class="hero-fade"></div>
         </div>
       <% } %>
