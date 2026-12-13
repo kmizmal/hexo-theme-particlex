@@ -1,0 +1,52 @@
+<meta name="color-scheme" content="light dark" />
+<script>
+  // Set the canvas scheme before external scripts or styles can delay the first paint.
+  (() => {
+    const key = "particlex-color-mode";
+    const root = document.documentElement;
+    const dark = window.matchMedia("(prefers-color-scheme: dark)");
+    let picker;
+    let mode = "system";
+
+    function apply() {
+      const theme = mode === "system" ? (dark.matches ? "dark" : "light") : mode;
+      root.dataset.colorMode = mode;
+      root.dataset.theme = theme;
+      root.style.colorScheme = theme;
+      if (picker) picker.value = mode;
+    }
+
+    function restore() {
+      try {
+        const saved = localStorage.getItem(key);
+        mode = saved === "light" || saved === "dark" ? saved : "system";
+      } catch {
+        // Keep the current choice for this page when storage is disabled.
+      }
+      apply();
+    }
+
+    restore();
+    const follow = () => { if (mode === "system") apply(); };
+    if (dark.addEventListener) dark.addEventListener("change", follow);
+    else dark.addListener(follow);
+    window.addEventListener("storage", event => {
+      if (event.key === key || event.key === null) restore();
+    });
+    window.addEventListener("pageshow", event => { if (event.persisted) restore(); });
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      // Vue replaces the menu when mounting, including after a CDN fallback.
+      if (window.particlexVueReady) await window.particlexVueReady;
+      picker = document.getElementById("color-mode");
+      if (!picker) return;
+      picker.value = mode;
+      picker.disabled = false;
+      picker.addEventListener("change", () => {
+        mode = picker.value;
+        apply();
+        try { localStorage.setItem(key, mode); } catch {}
+      });
+    }, { once: true });
+  })();
+</script>

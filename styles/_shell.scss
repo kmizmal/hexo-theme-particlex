@@ -44,6 +44,7 @@ img.hero-image {
 
 // Only one set of links. Its intrinsic width determines when the menu folds.
 #menu {
+  container: menu / inline-size;
   position: fixed;
   inset: 0 0 auto;
   z-index: 30;
@@ -154,6 +155,60 @@ img.hero-image {
   }
 }
 
+// A native picker keeps keyboard and touch behavior without a second navigation menu.
+:root:not([data-color-mode]) .menu-appearance {
+  display: none;
+}
+
+.menu-appearance {
+  position: relative;
+  display: flex;
+  align-items: center;
+  font: 500 0.875rem/1.35 var(--sans);
+
+  // Reserve its space until the saved value has been restored.
+  &:has(select:disabled) { visibility: hidden; }
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+  }
+
+  &::before {
+    left: 0.65em;
+    width: 1em;
+    height: 1em;
+    border-radius: 50%;
+    border: 1.5px solid;
+    background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+  }
+
+  &::after {
+    right: 0.7em;
+    width: 0.45em;
+    height: 0.45em;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: translateY(-20%) rotate(45deg);
+  }
+
+  select {
+    appearance: none;
+    cursor: pointer;
+    min-height: 44px;
+    width: 8.25em;
+    padding: 0 1.5em 0 2.05em;
+    background: transparent;
+    border: 0;
+    border-radius: 2em;
+    text-shadow: inherit;
+    &:hover { background-color: color-mix(in srgb, currentColor 10%, transparent); }
+    option { color: var(--ink); background: var(--surface); }
+  }
+}
+
 .menu-avatar,
 #menu-toggle {
   display: grid;
@@ -190,14 +245,31 @@ img.hero-image {
   }
 }
 
+// Make room at high text zoom without shrinking the native control's text.
+@container menu (max-width: 17.5rem) {
+  .menu-avatar,
+  .menu-appearance::before { display: none; }
+
+  .menu-appearance select {
+    width: 5.7em;
+    padding-inline: 0.125em 1.4em;
+  }
+}
+
+@media (forced-colors: active) {
+  .menu-appearance {
+    &::before, &::after { display: none; }
+    select { appearance: auto; padding: 0; }
+  }
+}
+
 #menu-toggle {
   display: none;
 }
 
 // A custom author name can remain longer than the row even after the links fold.
 #menu.is-compact:not(.is-measuring) .menu-brand,
-.menu-brand:only-child,
-.menu-brand:has(+ .menu-avatar) {
+.menu-bar:not(:has(#menu-links)) .menu-brand {
   min-width: 0;
   flex-shrink: 1;
 

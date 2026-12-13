@@ -22,6 +22,13 @@
         <% }); %>
       </nav>
     <% } %>
+    <label class="menu-appearance" title="外观模式">
+      <select id="color-mode" aria-label="外观模式" autocomplete="off" disabled>
+        <option value="system">跟随系统</option>
+        <option value="light">浅色模式</option>
+        <option value="dark">深色模式</option>
+      </select>
+    </label>
     <% if (theme.avatar) { %>
       <a class="menu-avatar" href="<%= aboutHref %>" aria-label="关于作者">
         <img src="<%= url_for(theme.avatar) %>" alt="" width="44" height="44" />

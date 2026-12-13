@@ -1,3 +1,15 @@
+@mixin dark-palette {
+  --paper: #231d29;
+  --surface: #2a262e;
+  --ink: #fff0e8;
+  --muted: #dbcbd3;
+  --link: #f1b9d1;
+  --date: #ffb1b8;
+  --line: #443c49;
+  --chip: #483443;
+  --accent: #f49bae;
+}
+
 // Sunset and paper. Decoration does not double as a text or focus color.
 :root {
   color-scheme: light dark;
@@ -27,15 +39,10 @@
     --date-width: clamp(3.25rem, 15vw, 4.5rem);
   }
 
+  &[data-theme="dark"] { @include dark-palette; }
+
+  // With JavaScript unavailable, keep following the operating system.
   @media (prefers-color-scheme: dark) {
-    --paper: #231d29;
-    --surface: #2a262e;
-    --ink: #fff0e8;
-    --muted: #dbcbd3;
-    --link: #f1b9d1;
-    --date: #ffb1b8;
-    --line: #443c49;
-    --chip: #483443;
-    --accent: #f49bae;
+    &:not([data-theme]) { @include dark-palette; }
   }
 }
