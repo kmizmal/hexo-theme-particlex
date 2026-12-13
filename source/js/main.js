@@ -265,7 +265,7 @@ const useCrypto = () => {
   };
 };
 
-const app = Vue.createApp({
+const app = window.Vue?.createApp({
   setup() {
     const loading = Vue.ref(true);
     const navigation = usePageNavigation();
@@ -274,23 +274,13 @@ const app = Vue.createApp({
     const encryption = useCrypto();
     const { renderMath } = useMath();
 
-    const finishLoading = () => { loading.value = false; };
-    let fallback;
     Vue.onMounted(() => {
-      if (document.readyState === "complete") finishLoading();
-      else {
-        window.addEventListener("load", finishLoading, { once: true });
-        // 不让慢速图片或外部组件把可读内容一直挡住。
-        fallback = setTimeout(finishLoading, 2000);
-      }
+      // The content is ready. Fade now, independent of decorative images and third-party scripts.
+      loading.value = false;
       renderMath();
-    });
-    Vue.onBeforeUnmount(() => {
-      clearTimeout(fallback);
-      window.removeEventListener("load", finishLoading);
     });
     return { loading, ...navigation, ...archive, ...preview, ...encryption };
   }
 });
 
-app.mount("#layout");
+app?.mount("#layout");

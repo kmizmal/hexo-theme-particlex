@@ -1,12 +1,12 @@
 <link rel="preconnect" href="https://s4.zstatic.net" />
-<link rel="preconnect" href="https://fonts.googleapis.cn" />
-<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
 
 <script
   src="https://s4.zstatic.net/ajax/libs/vue/3.5.22/vue.global.prod.min.js"
   integrity="sha384-dXO0tVOGNl1wgAWAtcOqxLmhahhsemOLpJUgOyUx7VUwhfwkaS10/zJAzmaB+wM7"
   crossorigin="anonymous"
 ></script>
+<%# The index renders plain excerpts, inline SVG navigation and no code or jQuery widgets. %>
+<% if (type !== "index") { %>
 <link
   rel="stylesheet"
   href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css"
@@ -21,6 +21,7 @@
   integrity="sha384-5AkRS45j4ukf+JbWAfHL8P4onPA9p0KwwP7pUdjSQA3ss9edbJUJc/XcYAiheSSz"
   crossorigin="anonymous"
 ></script>
+<% } %>
 <% if (theme.polyfill.enable) { %>
 <script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=<%- theme.polyfill.features %>"></script>
 <% } %>

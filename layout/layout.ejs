@@ -45,10 +45,7 @@
     <meta name="description" content="<%= config.description %>" />
     <meta name="keywords" content="<%= config.keywords %>" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <%# Preload only a known cover; multiple backgrounds are chosen randomly per visit. %>
-    <% if (type === "index" && backgrounds.length === 1) { %>
-      <link rel="preload" as="image" href="<%= backgrounds[0] %>" fetchpriority="high" />
-    <% } %>
+    <% if (type === "index") { %><%- partial("home-cover", { preload: true }) %><% } %>
     <% if (theme.avatar) { %>
       <link rel="icon" href="<%= url_for(theme.avatar) %>" />
     <% } %>
@@ -63,7 +60,7 @@
         <div id="loading" role="status" v-if="loading">
           <div id="loading-circle" aria-hidden="true"></div>
           <div id="loading-toast">
-            <% if (theme.loading) { %><img src="<%= url_for(theme.loading) %>" alt="" /><% } %>
+            <% if (theme.loading) { %><img src="<%= url_for(theme.loading) %>" loading="lazy" fetchpriority="low" alt="" /><% } %>
             <span>加载中</span>
           </div>
         </div>
