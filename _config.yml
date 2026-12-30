@@ -71,6 +71,14 @@ menu:
     name: tags
     theme: solid
     link: /tags
+  搜索:
+    name: magnifying-glass
+    theme: solid
+    link: /search/
+  订阅:
+    name: rss
+    theme: solid
+    link: /atom.xml
 
 # Side info card
 card:

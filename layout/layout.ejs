@@ -4,6 +4,7 @@
   if (is_category() || page.type === "categories") type = "categories";
   if (is_tag() || page.type === "tags") type = "tags";
   if (is_archive()) type = "archives";
+  if (page.layout === "search") type = "search";
   if (page.layout === "photo") type = "photo";
 
   const backgrounds = [].concat(theme.background || []).filter(Boolean).map(src => url_for(src));
@@ -21,13 +22,25 @@
     about: ["关于", 3], "关于": ["关于", 3],
     categories: ["分类", 4], "分类": ["分类", 4]
   };
+  const localPath = value => String(value).split(/[?#]/)[0].replace(/(?:\/index\.html|\/)$/, "");
+  const searchPath = localPath(url_for("/search/"));
+  const isSearchLink = href => {
+    if (localPath(href) === searchPath) return true;
+    try {
+      const site = new URL(config.url);
+      const target = new URL(href, site);
+      return target.origin === site.origin && localPath(target.pathname) === searchPath;
+    } catch {
+      return false;
+    }
+  };
   const navItems = Object.entries(theme.menu || {}).filter(([, item]) => item).map(([name, item]) => {
     const [label, order] = Object.hasOwn(menuNames, name.toLowerCase())
       ? menuNames[name.toLowerCase()] : [name, 5];
     const dest = typeof item === "string" ? item : item.link;
     return { label, order, href: url_for(dest || "/") };
-  }).sort((a, b) => a.order - b.order);
-  const localPath = value => String(value).split(/[?#]/)[0].replace(/(?:\/index\.html|\/)$/, "");
+  }).filter(item => theme.search?.enable !== false || !isSearchLink(item.href))
+    .sort((a, b) => a.order - b.order);
   const currentPath = localPath(url_for(page.path || "/"));
   const aboutItem = navItems.find(item => item.order === 3);
   const aboutHref = aboutItem ? aboutItem.href : url_for("/about/");
@@ -46,6 +59,7 @@
     <meta name="description" content="<%= config.description %>" />
     <meta name="keywords" content="<%= config.keywords %>" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="alternate" type="application/atom+xml" title="<%= config.title %>" href="<%= url_for('/atom.xml') %>" />
     <% if (type === "index") { %><%- partial("home-cover", { preload: true }) %><% } %>
     <% const favicon = theme.favicon || theme.avatar; %>
     <% if (favicon) { %>

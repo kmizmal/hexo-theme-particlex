@@ -149,6 +149,66 @@ function useArchive() {
   return { timeline, searchInput, rawSearch, noResults, clearSearch, toggleYear };
 }
 
+function useSiteSearch() {
+  const siteSearchInput = Vue.ref(null);
+  const searchLoading = Vue.ref(false);
+  const searchError = Vue.ref(false);
+  const entries = Vue.ref([]);
+
+  // url_for 生成以站点根路径开头的链接；按解析后的路径再检查一次，避免越过部署子目录。
+  const validEntry = (post, root) => {
+    const path = post?.url;
+    if (typeof path !== "string" || !path.startsWith(root) || path.startsWith("//") || /[\\?#\s]/.test(path)) return false;
+    const url = new URL(path, location.href);
+    return url.origin === location.origin && url.pathname.startsWith(root) && url.pathname !== root &&
+      typeof post.title === "string" && typeof post.summary === "string" &&
+      typeof post.date === "string" && Number.isFinite(Date.parse(post.date)) &&
+      [post.tags, post.categories].every(list => Array.isArray(list) && list.every(item => typeof item === "string"));
+  };
+
+  Vue.onMounted(async () => {
+    const index = siteSearchInput.value?.closest("[data-search-index]")?.dataset.searchIndex;
+    if (!index) return;
+    searchLoading.value = true;
+    try {
+      const url = new URL(index, location.href);
+      if (url.origin !== location.origin || !/^https?:$/.test(url.protocol)) throw new Error("搜索索引地址无效");
+      const response = await fetch(index, { mode: "same-origin" });
+      if (!response.ok) throw new Error("搜索索引请求失败");
+      const data = await response.json();
+      if (!Array.isArray(data)) throw new Error("搜索索引格式错误");
+      const root = new URL(".", url).pathname;
+      entries.value = data.filter(post => validEntry(post, root));
+    } catch {
+      searchError.value = true;
+    } finally {
+      searchLoading.value = false;
+    }
+  });
+
+  const searchQuery = Vue.ref("");
+  const normalize = value => value.toLowerCase().replace(/\s+/g, "");
+  const query = Vue.computed(() => normalize(searchQuery.value));
+  const searchResults = Vue.computed(() => {
+    if (!query.value) return [];
+    return entries.value.filter(({ title, summary, tags, categories }) =>
+      [title, summary, ...tags, ...categories].some(text => normalize(text).includes(query.value))
+    );
+  });
+  const searchStatus = Vue.computed(() => {
+    if (searchLoading.value) return "正在加载搜索索引…";
+    if (searchError.value) return "搜索索引加载失败，请刷新页面重试。";
+    if (!query.value) return "请输入关键词搜索文章。";
+    const count = searchResults.value.length;
+    return count ? `找到 ${count} 篇文章。` : "未找到相关文章，请尝试其他关键词。";
+  });
+  const clearSiteSearch = () => {
+    searchQuery.value = "";
+    siteSearchInput.value?.focus();
+  };
+  return { siteSearchInput, searchQuery, searchResults, searchStatus, searchLoading, searchError, clearSiteSearch };
+}
+
 // 只增强正文/相册内可独立操作的图片；有链接的图片保留原本的点击语义。
 function usePreview() {
   const preview = Vue.ref(null);
@@ -270,6 +330,7 @@ const createSite = () => window.Vue?.createApp({
     const loading = Vue.ref(true);
     const navigation = usePageNavigation();
     const archive = useArchive();
+    const siteSearch = useSiteSearch();
     const preview = usePreview();
     const encryption = useCrypto();
     const { renderMath } = useMath();
@@ -279,7 +340,7 @@ const createSite = () => window.Vue?.createApp({
       loading.value = false;
       renderMath();
     });
-    return { loading, ...navigation, ...archive, ...preview, ...encryption };
+    return { loading, ...navigation, ...archive, ...siteSearch, ...preview, ...encryption };
   }
 });
 

@@ -1,0 +1,31 @@
+<% const searchEnabled = theme.search?.enable !== false; %>
+<section id="site-search" aria-labelledby="search-title"<% if (searchEnabled) { %>
+  data-search-index="<%= url_for('/search-index.json') %>"<% } %>>
+  <h1 id="search-title"><%= page.title %></h1>
+  <% if (searchEnabled) { %>
+    <div role="search" aria-labelledby="search-title">
+      <label for="site-search-input">搜索文章标题、摘要、标签或分类</label>
+      <div class="search-controls">
+        <input id="site-search-input" type="search" ref="siteSearchInput" v-model="searchQuery"
+          aria-controls="search-results" placeholder="输入关键词" />
+        <button type="button" @click="clearSiteSearch">清空</button>
+      </div>
+    </div>
+    <p class="search-status" role="status" aria-live="polite"
+      :class="{ 'is-error': searchError }" v-text="searchStatus"></p>
+    <ol id="search-results" :aria-busy="searchLoading" v-cloak>
+      <li v-for="result in searchResults" :key="result.url">
+        <h2><a :href="result.url" v-text="result.title"></a></h2>
+        <p v-if="result.summary" v-text="result.summary"></p>
+        <div class="search-meta">
+          <time :datetime="result.date"
+            v-text="new Date(result.date).toLocaleDateString('zh-CN', { timeZone: <%= JSON.stringify(config.timezone || 'UTC') %> })"></time>
+          <span v-if="result.categories.length" v-text="'分类：' + result.categories.join('、')"></span>
+          <span v-if="result.tags.length" v-text="'标签：' + result.tags.join('、')"></span>
+        </div>
+      </li>
+    </ol>
+  <% } else { %>
+    <p>站内搜索未启用。</p>
+  <% } %>
+</section>
